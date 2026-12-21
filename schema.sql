@@ -1,11 +1,13 @@
-create table users(
-    user_id uuid primary key default gen_random_uuid(),
-    email varchar(30) unique not null, name varchar(30) not null, 
-    password_hash text not null, 
-    description text, 
-    role varchar(20) not null check(role in ('expert','admin','visitor')), 
-    created_at timestamp default current_timestamp, 
-    updated_at default current_timestamp
+CREATE TABLE users (
+    user_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    username VARCHAR(50) UNIQUE NOT NULL,
+    email VARCHAR(320) UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    description TEXT,
+    role VARCHAR(20) NOT NULL DEFAULT 'visitor'
+        CHECK (role IN ('expert', 'admin', 'visitor')),
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE conversations (
@@ -14,8 +16,8 @@ CREATE TABLE conversations (
     user_id UUID NOT NULL REFERENCES users(user_id),
     status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE'
         CHECK (status IN ('ACTIVE', 'CLOSED')),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE messages (
@@ -24,7 +26,7 @@ CREATE TABLE messages (
     sender_id UUID NOT NULL REFERENCES users(user_id),
     receiver_id UUID NOT NULL REFERENCES users(user_id),
     content TEXT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE faq_entries (
@@ -32,8 +34,8 @@ CREATE TABLE faq_entries (
     expert_id UUID NOT NULL REFERENCES users(user_id),
     question TEXT NOT NULL,
     answer TEXT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE documents (
@@ -42,8 +44,8 @@ CREATE TABLE documents (
     name VARCHAR(255) NOT NULL,
     visibility VARCHAR(20) NOT NULL DEFAULT 'PRIVATE'
         CHECK (visibility IN ('PUBLIC', 'PRIVATE')),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE audit_logs (
@@ -51,5 +53,5 @@ CREATE TABLE audit_logs (
     actor_id UUID REFERENCES users(user_id),
     action VARCHAR(100) NOT NULL check(action in('delete','toggle_public', 'toggle_private', 'upload')),
     document_id UUID REFERENCES documents(document_id) ON DELETE SET NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
