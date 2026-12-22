@@ -1,13 +1,13 @@
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException,Response
+from fastapi import APIRouter, HTTPException,Response,Cookie, Depends
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
 from database import engine
 from security import (
-    DUMMY_HASH, TOKEN_MINUTES, create_token, hash_password, verify_password
+    DUMMY_HASH, TOKEN_MINUTES, create_token, hash_password, verify_password,read_token,
 )
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -72,3 +72,27 @@ def login(data: LoginIn, response: Response):
         secure=False,  # change to True when deployed with HTTPS
     )
     return dict(user)
+def get_current_user(ai_twin_token: str | None = Cookie(default=None)):
+    user_id = read_token(ai_twin_token) if ai_twin_token else None
+    if user_id is None:
+        raise HTTPException(status_code=401, detail="Not logged in")
+
+    query = text("""
+        SELECT user_id, username, email, role
+        FROM users WHERE user_id = :user_id
+    """)
+    with engine.connect() as connection:
+        user = connection.execute(query, {"user_id": user_id}).mappings().first()
+    if user is None:
+        raise HTTPException(status_code=401, detail="Not logged in")
+    return dict(user)
+
+
+@router.get("/me", response_model=UserOut)
+def me(user: dict = Depends(get_current_user)):
+    return user
+
+
+@router.post("/logout", status_code=204)
+def logout(response: Response):
+    response.delete_cookie("ai_twin_token", httponly=True, samesite="lax")

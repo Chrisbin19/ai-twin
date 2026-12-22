@@ -28,3 +28,15 @@ def create_token(user_id: str) -> str:
     return jwt.encode(
         {"sub": user_id, "exp": expires}, JWT_SECRET, algorithm=ALGORITHM
     )
+
+def read_token(token: str) -> str | None:
+    try:
+        payload = jwt.decode(
+            token,
+            JWT_SECRET,
+            algorithms=[ALGORITHM],
+            options={"require": ["exp", "sub"]},
+        )
+        return payload["sub"]
+    except jwt.InvalidTokenError:
+        return None
