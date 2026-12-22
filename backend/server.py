@@ -1,8 +1,11 @@
 from fastapi import FastAPI
 from sqlalchemy import text
 from database import engine
+from auth import router as auth_router
 
 app=FastAPI()
+
+app.include_router(auth_router)
 
 @app.get("/")
 def home():
