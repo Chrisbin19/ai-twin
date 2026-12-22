@@ -1,12 +1,12 @@
-
 import Rightbar from "../../components/rightbar/rightbar";
+import {Link} from "react-router-dom"
 
 function RegisterPage() {
     return (
         <div className="min-h-screen w-full flex">
 
             {/* Left Section */}
-            <div className="w-full md:w-2/3 min-h-screen bg-white px-8 md:px-12 lg:px-16 py-8 flex flex-col">
+            <div className="w-full lg:w-2/3 min-h-screen bg-white px-8 md:px-12 lg:px-16 py-8 flex flex-col">
 
                 {/* Logo and Portal */}
                 <div className="flex items-center gap-4">
@@ -123,16 +123,11 @@ function RegisterPage() {
                         {/* Register */}
                         <p className="text-center text-xs text-gray-500 mt-5 flex justify-center gap-[5px]">
 
-                            <span className="text-violet-700 font-medium">
+                            <span className="text-violet-700 font-medium text-[13px]">
                                 Already have an account?
                             </span>
 
-                            <a
-                                href="/register"
-                                className="text-violet-700 font-semibold hover:underline"
-                            >
-                                Sign in
-                            </a>
+                            <Link className="text-violet-700 font-medium text-[13px]" to="/">Sign in</Link>
 
                         </p>
 
@@ -140,7 +135,7 @@ function RegisterPage() {
                 </div>
 
                 {/* Expert Login */}
-                <div className="text-center md:text-left">
+                {/* <div className="text-center md:text-left">
 
                     <p className="text-xs text-gray-500">
                         Are you an expert?{" "}
@@ -152,7 +147,7 @@ function RegisterPage() {
                         </a>
                     </p>
 
-                </div>
+                </div> */}
 
             </div>
 

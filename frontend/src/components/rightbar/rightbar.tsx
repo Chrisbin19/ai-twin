@@ -1,7 +1,7 @@
 
 function Rightbar() {
     return (
-        <div className="w-1/3 min-h-screen bg-[#20143e] text-white px-10 py-8 flex flex-col gap-[30px]">
+        <div className="hidden lg:flex w-1/3 min-h-screen bg-[#20143e] text-white px-10 py-8 flex flex-col gap-[50px]">
 
             {/* Header */}
             <div className="flex justify-between text-[10px] tracking-widest text-purple-200">
