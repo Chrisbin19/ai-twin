@@ -19,7 +19,6 @@ def hash_password(password: str) -> str:
 def verify_password(password: str, hashed: str) -> bool:
     return password_hasher.verify(password,hashed)
 
-# Used when the email doesn't exist, so login takes about the same time
 DUMMY_HASH = hash_password("not-a-real-password")
 
 
