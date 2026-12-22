@@ -76,5 +76,6 @@ async def upload_document(
 
     return {
         **dict(document),
-        "extracted_characters": len(extracted_text)
+        "pages_with_text": len(pages),
+        "chunk_count": len(chunks),
     }
