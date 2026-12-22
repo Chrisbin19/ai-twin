@@ -1,7 +1,26 @@
 import Rightbar from "../../components/rightbar/rightbar";
-import {Link} from "react-router-dom"
+import {Link,useNavigate} from "react-router-dom";
+import {useState} from "react";
 
 function LoginPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError("");
+    const res = await fetch("/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    if (res.ok) {
+      navigate("/dashboard");
+    } else {
+      setError("Wrong email or password");
+    }
+  }
   return (
     <div className="min-h-screen w-full flex">
 
@@ -35,7 +54,7 @@ function LoginPage() {
             </p>
 
             <form
-              onSubmit={(e) => e.preventDefault()}
+              onSubmit={handleSubmit}
               className="flex flex-col gap-5"
             >
 
@@ -45,6 +64,7 @@ function LoginPage() {
                 <label
                   htmlFor="email"
                   className="text-sm font-bold text-gray-800"
+
                 >
                   Email address
                 </label>
@@ -55,6 +75,8 @@ function LoginPage() {
                   placeholder="you@example.com"
                   required
                   className="w-full h-11 px-3 border border-gray-300 rounded-md text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+                  value = {email}
+                  onChange={(e) => setEmail(e.target.value)}
                 />
 
               </div>
@@ -75,6 +97,8 @@ function LoginPage() {
                   placeholder="Enter your password"
                   required
                   className="w-full h-11 px-3 border border-gray-300 rounded-md text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+                  value = {password}
+                  onChange={(e) => setPassword(e.target.value)}
                 />
 
               </div>
@@ -92,6 +116,7 @@ function LoginPage() {
               </div> */}
 
               {/* Sign In Button */}
+              {error && <p className="text-sm text-red-600">{error}</p>}
               <button
                 type="submit"
                 className="w-full h-11 bg-violet-600 hover:bg-violet-700 text-white text-sm font-medium rounded-md transition duration-200"
@@ -108,7 +133,7 @@ function LoginPage() {
                 New to AI Twin?{" "}
               </span>
 
-              <Link className="text-violet-700 font-medium text-[13px]" to="/">Create an account</Link>
+              <Link className="text-violet-700 font-medium text-[13px]" to="/register">Create an account</Link>
 
             </p>
 

@@ -35,7 +35,7 @@ function Dashboard() {
 
                     {/* Authentication Buttons */}
                     <div className="flex items-center gap-3">
-                        <Link to="/login" className="px-5 py-2.5 text-sm font-medium text-gray-800 border border-gray-200 rounded-lg hover:bg-gray-50 transition duration-200">
+                        <Link to="/" className="px-5 py-2.5 text-sm font-medium text-gray-800 border border-gray-200 rounded-lg hover:bg-gray-50 transition duration-200">
                             Log in
                         </Link>
 

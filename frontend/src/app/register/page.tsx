@@ -1,7 +1,31 @@
 import Rightbar from "../../components/rightbar/rightbar";
-import {Link} from "react-router-dom"
+import {Link, useNavigate} from "react-router-dom";
+import {useState} from "react";
 
 function RegisterPage() {
+    const [username,setUsername] = useState("");
+    const [email,setEmail] = useState("");
+    const [password,setPassword] = useState("");
+    const [error,setError] = useState("");
+    const navigate = useNavigate();
+    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+        setError("");
+        const res = await fetch("/auth/signup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, email, password }),
+        });
+        if (res.ok) {
+            navigate("/");
+        } else if (res.status === 409) {
+            setError("Username or email already taken");
+        } else if (res.status === 422) {
+            setError("Username: 3+ letters, numbers or _. Password: 8+ characters.");
+        } else {
+            setError("Something went wrong. Please try again.");
+        }
+    }
     return (
         <div className="min-h-screen w-full flex">
 
@@ -35,25 +59,27 @@ function RegisterPage() {
                         </p>
 
                         <form
-                            onSubmit={(e) => e.preventDefault()}
+                            onSubmit={handleSubmit}
                             className="flex flex-col gap-5"
                         >
                             {/* Name */}
                             <div className="flex flex-col gap-2">
 
                                 <label
-                                    htmlFor="name"
+                                    htmlFor="username"
                                     className="text-sm font-bold text-gray-800"
                                 >
-                                    Full name
+                                    Username
                                 </label>
 
                                 <input
-                                    id="name"
+                                    id="username"
                                     type="text"
-                                    placeholder="Your full name"
+                                    placeholder="your username"
                                     required
                                     className="w-full h-11 px-3 border border-gray-300 rounded-md text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+                                    value = {username}
+                                    onChange={(e) => setUsername(e.target.value)}
                                 />
 
                             </div>
@@ -74,6 +100,8 @@ function RegisterPage() {
                                     placeholder="you@example.com"
                                     required
                                     className="w-full h-11 px-3 border border-gray-300 rounded-md text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+                                    value = {email}
+                                    onChange={(e) => setEmail(e.target.value)}
                                 />
 
                             </div>
@@ -94,6 +122,8 @@ function RegisterPage() {
                                     placeholder="Enter your password"
                                     required
                                     className="w-full h-11 px-3 border border-gray-300 rounded-md text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+                                    value = {password}
+                                    onChange={(e) => setPassword(e.target.value)}
                                 />
 
                             </div>
@@ -111,6 +141,7 @@ function RegisterPage() {
               </div> */}
 
                             {/* Sign In Button */}
+                            {error && <p className="text-sm text-red-600">{error}</p>}
                             <button
                                 type="submit"
                                 className="w-full h-11 bg-violet-600 hover:bg-violet-700 text-white text-sm font-medium rounded-md transition duration-200"
