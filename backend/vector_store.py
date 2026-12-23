@@ -1,0 +1,57 @@
+"""Save, search and delete document chunks in ChromaDB."""
+import os
+from pathlib import Path
+
+import chromadb
+
+from embeddings import embed_question, embed_texts
+
+CHROMA_PATH = os.getenv("CHROMA_PATH", str(Path(__file__).parent / "chroma_data"))
+
+client = chromadb.PersistentClient(path=CHROMA_PATH)
+collection = client.get_or_create_collection(
+    name="document_chunks",
+    configuration={"hnsw": {"space": "cosine"}},  # 0 = same meaning, higher = less similar
+    embedding_function=None,  # we create the embeddings ourselves
+)
+
+
+def save_chunks(
+    document_id: str, expert_id: str, name: str, visibility: str, chunks: list[dict]
+) -> None:
+    """Embed the chunks and store them with the details needed for filtering."""
+    batch_size = client.get_max_batch_size()
+    for start in range(0, len(chunks), batch_size):
+        batch = chunks[start:start + batch_size]
+        texts = [chunk["text"] for chunk in batch]
+        collection.upsert(
+            ids=[f"{document_id}:{chunk['chunk_number']}" for chunk in batch],
+            documents=texts,
+            embeddings=embed_texts(texts),
+            metadatas=[
+                {
+                    "document_id": document_id,
+                    "expert_id": expert_id,
+                    "name": name,
+                    "visibility": visibility,
+                    "page": chunk["page"] or 0,  # 0 = no page number (DOCX, TXT)
+                }
+                for chunk in batch
+            ],
+        )
+
+
+def search(
+    question: str, expert_id: str, include_private: bool = False, limit: int = 5
+) -> list[dict]:
+    """Return the closest chunks of one expert, best match first.
+
+    [{"text": "...", "name": "file.pdf", "page": 1, "distance": 0.32}]
+    Only PUBLIC chunks are returned unless include_private is True.
+    """
+    raise NotImplementedError("Step 2: write this function")
+
+
+def delete_document(document_id: str) -> None:
+    """Remove every chunk of one document."""
+    collection.delete(where={"document_id": document_id})
