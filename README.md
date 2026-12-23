@@ -1,75 +1,203 @@
-# React + TypeScript + Vite
+# AI Twin
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+AI Twin is a chatbot that answers visitors' questions on a doctor's behalf, using only the documents the doctor has uploaded. It uses retrieval-augmented generation (RAG): it finds the most relevant passages in those documents and has an LLM write an answer from them.
 
-Currently, two official plugins are available:
+If the documents don't contain the answer, the twin is instructed to say so instead of guessing. It is also instructed not to diagnose or give personal medical advice, and to direct emergencies to emergency services.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+> **Status:** in development. Document upload, search and answering work, and you can chat from the terminal. The chat API and chat screen are not built yet. See [Project status](#project-status).
 
-## React Compiler
+## How it works
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```mermaid
+flowchart LR
+    subgraph Upload
+        A[PDF, DOCX or TXT] --> B[Extract text] --> C[Split into chunks] --> D[Create embeddings]
+    end
+    D --> E[(ChromaDB)]
+    A -. name, owner, visibility .-> P[(PostgreSQL)]
+    subgraph Chat
+        Q[Visitor's question] --> S[Find closest chunks] --> L[LLM writes the answer] --> R[Answer and sources]
+    end
+    E --> S
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+- **Visibility:** each document is `PUBLIC` or `PRIVATE`. Visitor searches only cover `PUBLIC` documents. The filter is applied in the database query, not left to the LLM.
+- **Separate knowledge:** every search is limited to one expert's documents.
+- **Relevance cutoff:** if no chunk is close enough to the question, a fixed reply is returned without calling the LLM.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Tech stack
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Area | Tools |
+| --- | --- |
+| API | FastAPI, Uvicorn |
+| Text extraction | PyMuPDF (PDF), python-docx (DOCX) |
+| Embeddings | `all-MiniLM-L6-v2` on ONNX, runs locally |
+| Vector database | ChromaDB |
+| Relational database | PostgreSQL 17, SQLAlchemy |
+| LLM | Agno, through a LiteLLM gateway |
+| Authentication | JWT in an HTTP-only cookie, Argon2 password hashing |
+| Frontend | React, TypeScript, Vite, Tailwind CSS |
+
+## Getting started
+
+### You need
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+- [uv](https://docs.astral.sh/uv/) for Python
+- Node.js 20.19+ or 22.12+
+- The URL and API key of a LiteLLM gateway
+
+### 1. Add your settings
+
+Copy both example files, then fill in your own values:
 
 ```
+cp .env.example .env
+cp backend/.env.example backend/.env
+```
+
+| File | Variable | Purpose |
+| --- | --- | --- |
+| `.env` | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Creates the database |
+| `backend/.env` | `DATABASE_URL` | Must use the same username, password and database name |
+| `backend/.env` | `JWT_SECRET` | Signs login tokens. Use a long random value |
+| `backend/.env` | `LITELLM_BASE_URL`, `LITELLM_API_KEY` | Your LLM gateway |
+| `backend/.env` | `LLM_MODEL` | The model name, as your gateway lists it |
+
+Never commit the `.env` files.
+
+### 2. Start the database
+
+From the repo root:
+
+```
+docker compose up -d
+```
+
+The first time only, create the tables. Replace `your_user` and `ai_twin` with your values:
+
+```
+docker compose cp schema.sql db:/tmp/schema.sql
+docker compose exec db psql -U your_user -d ai_twin -f /tmp/schema.sql
+```
+
+### 3. Start the backend
+
+```
+cd backend
+uv sync
+uv run uvicorn server:app --reload
+```
+
+Open <http://127.0.0.1:8000/docs> to try the API. <http://127.0.0.1:8000/db-check> should return `"database connected"`.
+
+### 4. Start the frontend (optional)
+
+In a second terminal, from the repo root:
+
+```
+cd frontend
+npm install
+npm run dev
+```
+
+## Try the chatbot
+
+Run the commands below from `backend/`.
+
+1. **Create an account** with `POST /auth/signup`. New accounts are always visitors.
+2. **Make it an expert:**
+
+   ```
+   uv run python make_expert.py you@example.com
+   ```
+
+3. **Upload documents.** Log in with `POST /auth/login`, then use `POST /documents/upload`. Set `visibility` to `PUBLIC`, because the default is `PRIVATE`. Sample files are in `ai-twin-dataset/public`.
+4. **Chat in the terminal,** as a visitor would:
+
+   ```
+   uv run python check_chat.py you@example.com
+   ```
+
+## API
+
+| Method | Route | Access | Purpose |
+| --- | --- | --- | --- |
+| `POST` | `/auth/signup` | Anyone | Create a visitor account |
+| `POST` | `/auth/login` | Anyone | Log in and set the session cookie |
+| `GET` | `/auth/me` | Logged in | Get the current user |
+| `POST` | `/auth/logout` | Anyone | Clear the session cookie |
+| `POST` | `/documents/upload` | Experts | Upload a PDF, DOCX or TXT file, up to 10 MB |
+| `GET` | `/db-check` | Anyone | Check the database connection |
+
+## Project structure
+
+```
+ai-twin/
+├── backend/
+│   ├── server.py              FastAPI app
+│   ├── auth.py, security.py   Accounts, passwords and tokens
+│   ├── documents.py           Upload route
+│   ├── document_extractor.py  Text from PDF, DOCX and TXT
+│   ├── chunker.py             Splits text into overlapping chunks
+│   ├── embeddings.py          Turns text into vectors
+│   ├── vector_store.py        Saves, searches and deletes chunks
+│   ├── twin_agent.py          The twin's rules and answers
+│   ├── make_expert.py         Turns a visitor into an expert
+│   └── check_*.py             Scripts for checking each stage
+├── frontend/                  React app
+├── ai-twin-dataset/           Fictional clinic documents for testing
+├── schema.sql                 Database tables
+└── docker-compose.yml         PostgreSQL
+```
+
+### Settings you may want to tune
+
+| Setting | File | Current value |
+| --- | --- | --- |
+| `CHUNK_SIZE` | `chunker.py` | 500 characters |
+| `CHUNK_OVERLAP` | `chunker.py` | 150 characters |
+| `MAX_DISTANCE` | `twin_agent.py` | 0.7 (lower is stricter) |
+| `limit` in `search` | `vector_store.py` | 5 chunks |
+
+After changing the chunk settings, documents must be uploaded again.
+
+## Checking your changes
+
+From `backend/`:
+
+| Command | Checks |
+| --- | --- |
+| `uv run python check_chunks.py <file>` | How a file is split |
+| `uv run python check_embeddings.py` | That similar sentences score higher |
+| `uv run python check_search.py` | Search results and access rules, using temporary data |
+| `uv run python check_chat.py <expert-email>` | Full answers from your uploaded documents |
+
+## Troubleshooting
+
+- **Internal server error on every database route:** the database is probably stopped. Run `docker compose up -d`.
+- **`relation "users" does not exist`:** the tables haven't been created. See step 2.
+- **403 when uploading:** the account is still a visitor. Run `make_expert.py`.
+- **The twin never finds anything:** check that the documents were uploaded as `PUBLIC`. `check_chat.py` lists the files it can search.
+- **A different app opens on port 8000:** use `127.0.0.1` instead of `localhost`, or stop the other app.
+
+## Project status
+
+**Working:** accounts and login, document upload, chunking, embeddings, filtered search, answers with sources.
+
+**Not built yet:**
+
+- `POST /chat`, saved conversations and memory of earlier messages
+- A chat screen, and connecting the upload page to the API
+- Listing and deleting documents through the API
+
+**Known limits:**
+
+- Scanned PDFs aren't supported, because there is no OCR.
+- Original files aren't kept, only their text.
+- Uploading the same file twice stores it twice.
+- The listed sources are the passages given to the LLM, not proof that each one was used.
+
+## Disclaimer
+
+The clinic, doctor and documents in `ai-twin-dataset` are fictional. This is a software project, not a medical service, and its answers must not be used as medical advice.
