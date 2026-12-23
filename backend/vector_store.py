@@ -49,7 +49,31 @@ def search(
     [{"text": "...", "name": "file.pdf", "page": 1, "distance": 0.32}]
     Only PUBLIC chunks are returned unless include_private is True.
     """
-    raise NotImplementedError("Step 2: write this function")
+    if include_private:
+        where = {"expert_id": expert_id}
+    else:
+        where = {"$and": [{"expert_id": expert_id}, {"visibility": "PUBLIC"}]}
+
+    result = collection.query(
+        query_embeddings=[embed_question(question)],
+        n_results=limit,
+        where=where,
+    )
+
+    # Chroma returns one list per question; we sent one question, so take [0]
+    matches = []
+    for text, details, distance in zip(
+        result["documents"][0], result["metadatas"][0], result["distances"][0]
+    ):
+        matches.append(
+            {
+                "text": text,
+                "name": details["name"],
+                "page": details["page"],
+                "distance": distance,
+            }
+        )
+    return matches
 
 
 def delete_document(document_id: str) -> None:
