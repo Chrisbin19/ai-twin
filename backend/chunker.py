@@ -1,6 +1,6 @@
 import re
 
-CHUNK_SIZE = 900      # maximum characters in one chunk
+CHUNK_SIZE = 500      # maximum characters in one chunk
 CHUNK_OVERLAP = 150   # characters repeated from the previous chunk
 
 # best place to cut first: paragraph, sentence, line, word
