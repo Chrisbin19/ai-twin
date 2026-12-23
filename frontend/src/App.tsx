@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import LoginPage from "./app/login/page";
 import RegisterPage from "./app/register/page";
 import Dashboard from "./app/dashboard/page";
+import UploadPage from "./app/uploadpage/page";
 
 function App() {
   return (
@@ -11,6 +12,7 @@ function App() {
         <Route path="/" element={<LoginPage/>} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/upload" element={<UploadPage/>} />
       </Routes>
     </BrowserRouter>
   );
