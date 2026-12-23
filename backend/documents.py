@@ -1,3 +1,4 @@
+import logging
 from fastapi import APIRouter, HTTPException, UploadFile, File, Form, Depends
 from sqlalchemy import text
 from database import engine
@@ -5,9 +6,9 @@ from auth import get_current_user
 from chunker import chunk_pages
 from document_extractor import extract_pages
 from vector_store import delete_document, save_chunks
+from embeddings import embed_texts
+logger = logging.getLogger(__name__)
 
-import logging
-import os
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +53,9 @@ def upload_document(
     if not chunks:
         raise HTTPException(status_code=400, detail="No text found in the document")
 
+    embeddings= embed_texts([chunk["text"] for chunk in chunks])
+    print("chunks:", len(chunks), "embeddings:", len(embeddings))
+
     # try:
     #     extracted_text = extract_text(content, extension)
     # except Exception:
@@ -94,5 +98,6 @@ def upload_document(
 
     return {
         **dict(document),
-        "extracted_characters": len(extracted_text)
+        "pages_with_text": len(pages),
+        "chunk_count": len(chunks),
     }

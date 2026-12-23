@@ -1,0 +1,16 @@
+doc_id,file_name,title,format,visibility,category,key_topics,approx_words
+PUB-01,PUB-01_About_Dr_Arjun_Menon.docx,About Dr Arjun Menon,DOCX,public,About the clinic,"doctor profile, qualifications, experience, languages, areas of focus",354
+PUB-02,PUB-02_Services_and_Conditions_Treated.docx,Services and Conditions Treated,DOCX,public,About the clinic,"services, conditions treated and not treated, in-clinic services, lab, vaccinations, referrals",454
+PUB-03,PUB-03_Clinic_Hours_Location_and_Contact.txt,Clinic Hours Location and Contact,TXT,public,About the clinic,"address, phone, email, clinic hours, sample collection hours, parking, pharmacy",286
+PUB-04,PUB-04_Appointment_Booking_and_Cancellation_Policy.docx,Appointment Booking and Cancellation Policy,DOCX,public,Process,"booking channels, appointment length, reminders, cancellation, late arrival, walk-ins",435
+PUB-05,PUB-05_First_Visit_Guide.docx,First Visit Guide,DOCX,public,Process,"first visit, what to bring, what happens, reports and results",484
+PUB-06,PUB-06_Telemedicine_Guide.docx,Telemedicine Guide,DOCX,public,Process,"teleconsultation eligibility, schedule, booking, technical problems",499
+PUB-07,PUB-07_Patient_Privacy_Policy_and_Rights.pdf,Patient Privacy Policy and Rights,PDF,public,Process,"data collected, sharing, chat assistant, patient rights, complaints",613
+PUB-08,PUB-08_Patient_FAQ.docx,Patient FAQ,DOCX,public,FAQ,"appointments, payments, insurance, reports, prescriptions, certificates, facilities, chat assistant",593
+PUB-09,PUB-09_Medication_Safety_FAQ.docx,Medication Safety FAQ,DOCX,public,FAQ,"missed doses, antibiotics, painkillers, storage, expiry, side effects, alcohol",601
+PUB-10,PUB-10_Managing_Type_2_Diabetes.pdf,Managing Type 2 Diabetes,PDF,public,Health guide,"diagnosis thresholds, daily care, targets, hypoglycaemia, sick days, regular checks",811
+PUB-11,PUB-11_Hypertension_and_Home_BP_Monitoring.pdf,Hypertension and Home BP Monitoring,PDF,public,Health guide,"BP categories, home monitoring steps, salt, medicines, emergency thresholds",678
+PUB-12,PUB-12_Diet_and_Lifestyle_Guide.pdf,Diet and Lifestyle Guide,PDF,public,Health guide,"plate method, Kerala foods, sample day, activity, weight, sleep",789
+PUB-13,PUB-13_Preparing_for_Blood_Tests.pdf,Preparing for Blood Tests,PDF,public,Health guide,"fasting rules per test, medicines on test day, collection, reports",635
+PUB-14,PUB-14_Monsoon_Fevers_and_Dengue.docx,Monsoon Fevers and Dengue,DOCX,public,Article,"dengue phases and warning signs, leptospirosis, home care, NSAID caution, prevention",759
+PUB-15,PUB-15_When_to_Go_to_the_Emergency_Room.pdf,When to Go to the Emergency Room,PDF,public,Article,"emergency signs, diabetic and BP emergencies, first aid while waiting, what to bring",678
