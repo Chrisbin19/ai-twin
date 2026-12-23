@@ -11,7 +11,7 @@ function UploadPage() {
     const handleFiles = (selectedFiles: FileList | null) => {
         if (!selectedFiles) return
 
-        const allowedTypes = [".pdf", ".docx", ".txt", ".md"]
+        const allowedTypes = [".pdf", ".docx", ".txt"]
 
         const validFiles = Array.from(selectedFiles).filter(file => {
             const extension = file.name.substring(
@@ -19,7 +19,7 @@ function UploadPage() {
             ).toLowerCase()
 
             return allowedTypes.includes(extension) &&
-                file.size <= 25 * 1024 * 1024
+                file.size <= 10 * 1024 * 1024
         })
 
         setFiles(prev => [...prev, ...validFiles])
@@ -88,7 +88,7 @@ function UploadPage() {
                             </h2>
 
                             <p className="text-xs text-gray-500 mt-1 mb-5">
-                                Select files you have permission to share with your twin.
+                                Select files you have permission to share.
                             </p>
 
                             {/* Drag and drop area */}
@@ -121,7 +121,7 @@ function UploadPage() {
                                 </p>
 
                                 <p className="text-xs text-gray-500 mt-2">
-                                    PDF, DOCX, TXT, or Markdown - Up to 25 MB each
+                                    PDF, DOCX or TXT- Up to 10 MB each
                                 </p>
 
                                 <button
