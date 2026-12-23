@@ -1,8 +1,8 @@
 from fastapi import FastAPI
 from sqlalchemy import text
-from database import engine
-from auth import router as auth_router
-from documents import router as documents_router
+from app.core.database import engine
+from app.api.auth import router as auth_router
+from app.api.documents import router as documents_router
 
 app=FastAPI()
 

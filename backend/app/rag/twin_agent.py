@@ -6,7 +6,7 @@ from agno.models.litellm import LiteLLMOpenAI
 from agno.run.base import RunStatus
 from dotenv import load_dotenv
 
-from vector_store import search
+from app.rag.vector_store import search
 
 load_dotenv()
 

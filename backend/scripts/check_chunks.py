@@ -1,9 +1,9 @@
-"""Print the chunks of a file:  python check_chunks.py myfile.pdf"""
+"""Print the chunks of a file:  python -m scripts.check_chunks myfile.pdf"""
 import sys
 from pathlib import Path
 
-from chunker import chunk_pages
-from document_extractor import extract_pages
+from app.rag.chunker import chunk_pages
+from app.rag.document_extractor import extract_pages
 
 path = Path(sys.argv[1])
 pages = extract_pages(path.read_bytes(), path.suffix.lower())

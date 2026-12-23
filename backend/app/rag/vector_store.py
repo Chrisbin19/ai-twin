@@ -4,9 +4,9 @@ from pathlib import Path
 
 import chromadb
 
-from embeddings import embed_question, embed_texts
+from app.rag.embeddings import embed_question, embed_texts
 
-CHROMA_PATH = os.getenv("CHROMA_PATH", str(Path(__file__).parent / "chroma_data"))
+CHROMA_PATH = os.getenv("CHROMA_PATH", str(Path(__file__).resolve().parents[2] / "chroma_data"))
 
 client = chromadb.PersistentClient(path=CHROMA_PATH)
 collection = client.get_or_create_collection(

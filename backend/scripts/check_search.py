@@ -1,10 +1,10 @@
-"""Test search() with sample chunks, without touching your real data:  python check_search.py"""
+"""Test search() with sample chunks, without touching your real data:  python -m scripts.check_search"""
 import os
 import tempfile
 
 os.environ["CHROMA_PATH"] = tempfile.mkdtemp()  # must be set before importing vector_store
 
-from vector_store import delete_document, save_chunks, search
+from app.rag.vector_store import delete_document, save_chunks, search
 
 
 def chunk(number, text):

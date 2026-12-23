@@ -1,9 +1,9 @@
-"""Make a user an expert:  python make_expert.py someone@example.com"""
+"""Make a user an expert:  python -m scripts.make_expert someone@example.com"""
 import sys
 
 from sqlalchemy import text
 
-from database import engine
+from app.core.database import engine
 
 
 def make_expert(email: str) -> bool:
@@ -20,7 +20,7 @@ def make_expert(email: str) -> bool:
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        sys.exit("Usage: python make_expert.py someone@example.com")
+        sys.exit("Usage: python -m scripts.make_expert someone@example.com")
 
     email = sys.argv[1]
     if make_expert(email):

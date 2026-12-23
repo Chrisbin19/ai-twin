@@ -1,11 +1,11 @@
 import logging
 from fastapi import APIRouter, HTTPException, UploadFile, File, Form, Depends
 from sqlalchemy import text
-from database import engine
-from auth import get_current_user
-from chunker import chunk_pages
-from document_extractor import extract_pages
-from vector_store import delete_document, save_chunks
+from app.core.database import engine
+from app.api.auth import get_current_user
+from app.rag.chunker import chunk_pages
+from app.rag.document_extractor import extract_pages
+from app.rag.vector_store import delete_document, save_chunks
 
 logger = logging.getLogger(__name__)
 

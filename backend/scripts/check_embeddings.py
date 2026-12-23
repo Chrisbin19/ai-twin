@@ -1,4 +1,4 @@
-from embeddings import embed_question, embed_texts
+from app.rag.embeddings import embed_question, embed_texts
 
 texts = [
     "Steps to recover your account",

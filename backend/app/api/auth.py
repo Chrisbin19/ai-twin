@@ -8,8 +8,8 @@ from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
-from database import engine
-from security import (
+from app.core.database import engine
+from app.core.security import (
     DUMMY_HASH,
     ACCESS_TOKEN_MINUTES,
     REFRESH_TOKEN_DAYS,

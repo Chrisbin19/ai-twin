@@ -1,14 +1,14 @@
-"""Chat with an expert's twin in the terminal:  python check_chat.py expert@example.com"""
+"""Chat with an expert's twin in the terminal:  python -m scripts.check_chat expert@example.com"""
 import sys
 
 from sqlalchemy import text
 
-from database import engine
-from twin_agent import answer
-from vector_store import collection
+from app.core.database import engine
+from app.rag.twin_agent import answer
+from app.rag.vector_store import collection
 
 if len(sys.argv) != 2:
-    sys.exit("Usage: python check_chat.py expert@example.com")
+    sys.exit("Usage: python -m scripts.check_chat expert@example.com")
 
 query = text("SELECT user_id FROM users WHERE email = :email AND role = 'expert'")
 with engine.connect() as connection:

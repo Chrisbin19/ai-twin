@@ -86,7 +86,7 @@ docker compose exec db psql -U your_user -d ai_twin -f /tmp/schema.sql
 ```
 cd backend
 uv sync
-uv run uvicorn server:app --reload
+uv run uvicorn app.main:app --reload
 ```
 
 Open <http://127.0.0.1:8000/docs> to try the API. <http://127.0.0.1:8000/db-check> should return `"database connected"`.
@@ -109,14 +109,14 @@ Run the commands below from `backend/`.
 2. **Make it an expert:**
 
    ```
-   uv run python make_expert.py you@example.com
+   uv run python -m scripts.make_expert you@example.com
    ```
 
 3. **Upload documents.** Log in with `POST /auth/login`, then use `POST /documents/upload`. Set `visibility` to `PUBLIC`, because the default is `PRIVATE`. Sample files are in `ai-twin-dataset/public`.
 4. **Chat in the terminal,** as a visitor would:
 
    ```
-   uv run python check_chat.py you@example.com
+   uv run python -m scripts.check_chat you@example.com
    ```
 
 ## API
@@ -135,16 +135,24 @@ Run the commands below from `backend/`.
 ```
 ai-twin/
 ├── backend/
-│   ├── server.py              FastAPI app
-│   ├── auth.py, security.py   Accounts, passwords and tokens
-│   ├── documents.py           Upload route
-│   ├── document_extractor.py  Text from PDF, DOCX and TXT
-│   ├── chunker.py             Splits text into overlapping chunks
-│   ├── embeddings.py          Turns text into vectors
-│   ├── vector_store.py        Saves, searches and deletes chunks
-│   ├── twin_agent.py          The twin's rules and answers
-│   ├── make_expert.py         Turns a visitor into an expert
-│   └── check_*.py             Scripts for checking each stage
+│   ├── app/
+│   │   ├── main.py                FastAPI app
+│   │   ├── api/                   Routes
+│   │   │   ├── auth.py            Accounts, login and sessions
+│   │   │   └── documents.py       Upload route
+│   │   ├── core/                  Shared setup
+│   │   │   ├── database.py        Database connection
+│   │   │   └── security.py        Passwords and tokens
+│   │   └── rag/                   From document to answer
+│   │       ├── document_extractor.py  Text from PDF, DOCX and TXT
+│   │       ├── chunker.py         Splits text into overlapping chunks
+│   │       ├── embeddings.py      Turns text into vectors
+│   │       ├── vector_store.py    Saves, searches and deletes chunks
+│   │       └── twin_agent.py      The twin's rules and answers
+│   └── scripts/
+│       ├── make_expert.py         Turns a visitor into an expert
+│       ├── check_*.py             Scripts for checking each stage
+│       └── experiments/           Early standalone demos
 ├── frontend/                  React app
 ├── ai-twin-dataset/           Fictional clinic documents for testing
 ├── schema.sql                 Database tables
@@ -155,10 +163,10 @@ ai-twin/
 
 | Setting | File | Current value |
 | --- | --- | --- |
-| `CHUNK_SIZE` | `chunker.py` | 500 characters |
-| `CHUNK_OVERLAP` | `chunker.py` | 150 characters |
-| `MAX_DISTANCE` | `twin_agent.py` | 0.7 (lower is stricter) |
-| `limit` in `search` | `vector_store.py` | 5 chunks |
+| `CHUNK_SIZE` | `app/rag/chunker.py` | 500 characters |
+| `CHUNK_OVERLAP` | `app/rag/chunker.py` | 150 characters |
+| `MAX_DISTANCE` | `app/rag/twin_agent.py` | 0.7 (lower is stricter) |
+| `limit` in `search` | `app/rag/vector_store.py` | 5 chunks |
 
 After changing the chunk settings, documents must be uploaded again.
 
@@ -168,17 +176,17 @@ From `backend/`:
 
 | Command | Checks |
 | --- | --- |
-| `uv run python check_chunks.py <file>` | How a file is split |
-| `uv run python check_embeddings.py` | That similar sentences score higher |
-| `uv run python check_search.py` | Search results and access rules, using temporary data |
-| `uv run python check_chat.py <expert-email>` | Full answers from your uploaded documents |
+| `uv run python -m scripts.check_chunks <file>` | How a file is split |
+| `uv run python -m scripts.check_embeddings` | That similar sentences score higher |
+| `uv run python -m scripts.check_search` | Search results and access rules, using temporary data |
+| `uv run python -m scripts.check_chat <expert-email>` | Full answers from your uploaded documents |
 
 ## Troubleshooting
 
 - **Internal server error on every database route:** the database is probably stopped. Run `docker compose up -d`.
 - **`relation "users" does not exist`:** the tables haven't been created. See step 2.
-- **403 when uploading:** the account is still a visitor. Run `make_expert.py`.
-- **The twin never finds anything:** check that the documents were uploaded as `PUBLIC`. `check_chat.py` lists the files it can search.
+- **403 when uploading:** the account is still a visitor. Run `uv run python -m scripts.make_expert <email>`.
+- **The twin never finds anything:** check that the documents were uploaded as `PUBLIC`. `scripts/check_chat.py` lists the files it can search.
 - **A different app opens on port 8000:** use `127.0.0.1` instead of `localhost`, or stop the other app.
 
 ## Project status
