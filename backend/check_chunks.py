@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 
 from chunker import chunk_pages
-from documents_extractor import extract_pages
+from document_extractor import extract_pages
 
 path = Path(sys.argv[1])
 pages = extract_pages(path.read_bytes(), path.suffix.lower())

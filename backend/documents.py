@@ -4,16 +4,19 @@ from database import engine
 from auth import get_current_user
 from chunker import chunk_pages
 from document_extractor import extract_pages
+from vector_store import delete_document, save_chunks
 
 import logging
 import os
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 allowed_extensions={".pdf", ".docx", ".txt"}
 max_file_size=10*1024*1024
 
 @router.post("/upload")
-async def upload_document(
+def upload_document(
     file: UploadFile = File(...),
     visibility: str = Form("PRIVATE"),
     user: dict = Depends(get_current_user)
@@ -64,15 +67,30 @@ async def upload_document(
         returning document_id, name, visibility, created_at
     """)
 
-    with engine.begin() as connection:
-        document = connection.execute(
-            query,
-            {
-                "expert_id": user["user_id"],
-                "name": file.filename,
-                "visibility": visibility
-            }
-        ).mappings().one()
+    document = None
+    try:
+        # if saving the chunks fails, the document row is rolled back too
+        with engine.begin() as connection:
+            document = connection.execute(
+                query,
+                {
+                    "expert_id": user["user_id"],
+                    "name": file.filename,
+                    "visibility": visibility
+                }
+            ).mappings().one()
+            save_chunks(
+                str(document["document_id"]),
+                str(user["user_id"]),
+                file.filename,
+                visibility,
+                chunks,
+            )
+    except Exception:
+        logger.exception("Saving failed for %s", file.filename)
+        if document is not None:
+            delete_document(str(document["document_id"]))
+        raise HTTPException(status_code=500, detail="Unable to save this document")
 
     return {
         **dict(document),
