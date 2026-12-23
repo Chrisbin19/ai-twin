@@ -2,12 +2,13 @@ import Rightbar from "../../components/rightbar/rightbar";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { toast } from "sonner"
-
+import {useAuth} from "../../auth/AuthContext";
 function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const navigate = useNavigate();
+  const {setUser} = useAuth();
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
@@ -18,13 +19,20 @@ function LoginPage() {
         body: JSON.stringify({ email, password }),
       });
       if (res.ok) {
+        setUser(await res.json());
         toast.success("Login successful")
         navigate("/")
-      } else {
+      } else if(res.status === 401){ 
         setError("Wrong email or password")
       }
-    } catch(error){
-      toast.error("Something went wrong. Please try again.")
+      else{
+
+        setError("Something went wrong. Please try again.")
+      }
+      }
+    catch(error){
+      console.log(error)
+      toast.error("Something went wrong. Please try again.");
     }
   }
   return (
