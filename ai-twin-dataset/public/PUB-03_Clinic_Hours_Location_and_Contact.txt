@@ -1,0 +1,47 @@
+LAKEVIEW FAMILY & DIABETES CLINIC
+Clinic Hours, Location and Contact
+Document PUB-03 | Last reviewed December 2026
+
+ADDRESS
+Lakeview Family & Diabetes Clinic
+2nd Floor, Harbour Arcade
+Panampilly Nagar, Kochi, Kerala 682036
+
+CONTACT
+Phone and WhatsApp: +91 484 000 0142
+Bookings by email: appointments@lakeviewclinic.example
+Privacy requests: privacy@lakeviewclinic.example
+Website: lakeviewclinic.example
+
+WhatsApp is used only for booking, reminders and sharing reports. Please do not use WhatsApp for medical advice or emergencies.
+
+CLINIC HOURS (BY APPOINTMENT)
+Monday to Saturday: 9:00 AM to 1:00 PM and 5:00 PM to 8:00 PM
+Sunday: Closed
+Public holidays: Closed
+
+The last appointment of each session starts 30 minutes before closing.
+
+SAMPLE COLLECTION
+Monday to Saturday: 7:30 AM to 11:00 AM
+Sample collection opens before consultations so that fasting samples can be given early in the morning.
+
+TELECONSULTATION
+Monday, Wednesday and Friday: 2:00 PM to 4:00 PM, by appointment only.
+
+HOW TO REACH US
+The clinic is on the 2nd floor of Harbour Arcade. A lift is available from the ground floor, and the clinic is wheelchair accessible.
+
+PARKING
+Car parking is available in the basement of Harbour Arcade. Spaces are limited. Two-wheeler parking is at the rear of the building.
+
+PHARMACY
+The clinic has no in-house pharmacy. A pharmacy operates on the ground floor of Harbour Arcade. Prescriptions may be filled at any pharmacy of your choice.
+
+HOLIDAY AND SPECIAL CLOSURES
+Closures are announced on the website and by WhatsApp message to patients with appointments.
+
+EMERGENCIES
+The clinic is not an emergency centre. In an emergency, call 112 (national emergency number) or 108 (ambulance), or go to the nearest hospital with a 24-hour emergency department.
+
+-- Sample document. Lakeview Family & Diabetes Clinic is a fictional clinic created for a software project. --
