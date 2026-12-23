@@ -1,5 +1,6 @@
 
 import { useRef, useState } from "react"
+import { toast } from "sonner"
 import Sidebar from "../../components/navbar/sidebar"
 
 function UploadPage() {
@@ -7,6 +8,8 @@ function UploadPage() {
 
     const [files, setFiles] = useState<File[]>([])
     const [isDragging, setIsDragging] = useState(false)
+    const [visibility, setVisibility] = useState("PRIVATE")
+    const [isUploading, setIsUploading] = useState(false)
 
     const handleFiles = (selectedFiles: FileList | null) => {
         if (!selectedFiles) return
@@ -22,6 +25,10 @@ function UploadPage() {
                 file.size <= 10 * 1024 * 1024
         })
 
+        if (validFiles.length !== selectedFiles.length) {
+            toast.error("Some files were rejected. Check file type and 10 MB limit.")
+        }
+
         setFiles(prev => [...prev, ...validFiles])
     }
 
@@ -29,11 +36,52 @@ function UploadPage() {
         setFiles(prev => prev.filter((_, i) => i !== index))
     }
 
-    const handleUpload = () => {
-        if (files.length === 0) return
+    const handleUpload = async () => {
+        if (files.length === 0 || isUploading) return
 
-        // Connect to FastAPI upload endpoint later.
-        console.log("Files selected for upload:", files)
+        setIsUploading(true)
+
+        let successCount = 0
+        let failedCount = 0
+
+        for (const file of files) {
+            const formData = new FormData()
+
+            formData.append("file", file)
+            formData.append("visibility", visibility)
+
+            try {
+                const response = await fetch("/documents/upload", {
+                    method: "POST",
+                    credentials: "include",
+                    body: formData
+                })
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => null)
+                    throw new Error(errorData?.detail || "Upload failed")
+                }
+
+                successCount++
+
+                setFiles(prev => prev.filter(f => f !== file))
+
+            } catch (error) {
+                failedCount++
+                console.error(`Failed to upload ${file.name}:`, error)
+                toast.error(`${file.name}: ${error instanceof Error ? error.message : "Upload failed"}`)
+            }
+        }
+
+        if (successCount > 0) {
+            toast.success(`${successCount} file(s) uploaded successfully`)
+        }
+
+        if (failedCount > 0) {
+            toast.error(`${failedCount} file(s) could not be uploaded`)
+        }
+
+        setIsUploading(false)
     }
 
     return (
@@ -91,6 +139,23 @@ function UploadPage() {
                                 Select files you have permission to share.
                             </p>
 
+                            {/* Visibility */}
+                            <div className="mb-5">
+                                <label className="block text-xs font-semibold text-gray-700 mb-2">
+                                    Document visibility
+                                </label>
+
+                                <select
+                                    value={visibility}
+                                    onChange={(e) => setVisibility(e.target.value)}
+                                    disabled={isUploading}
+                                    className="w-full sm:w-64 border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-700 outline-none focus:border-violet-500"
+                                >
+                                    <option value="PRIVATE">Private - Only expert</option>
+                                    <option value="PUBLIC">Public - Available to visitors</option>
+                                </select>
+                            </div>
+
                             {/* Drag and drop area */}
                             <div
                                 onDragOver={(e) => {
@@ -101,7 +166,10 @@ function UploadPage() {
                                 onDrop={(e) => {
                                     e.preventDefault()
                                     setIsDragging(false)
-                                    handleFiles(e.dataTransfer.files)
+
+                                    if (!isUploading) {
+                                        handleFiles(e.dataTransfer.files)
+                                    }
                                 }}
                                 className={`border-2 border-dashed rounded-xl min-h-44 flex flex-col items-center justify-center p-5 transition
                                     ${isDragging
@@ -121,12 +189,14 @@ function UploadPage() {
                                 </p>
 
                                 <p className="text-xs text-gray-500 mt-2">
-                                    PDF, DOCX or TXT- Up to 10 MB each
+                                    PDF, DOCX, TXT or MD - Up to 10 MB each
                                 </p>
 
                                 <button
+                                    type="button"
+                                    disabled={isUploading}
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="mt-5 px-5 py-2 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-800 hover:bg-gray-50 hover:border-violet-300 transition"
+                                    className="mt-5 px-5 py-2 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-800 hover:bg-gray-50 hover:border-violet-300 transition disabled:opacity-50"
                                 >
                                     Browse files
                                 </button>
@@ -135,7 +205,7 @@ function UploadPage() {
                                     ref={fileInputRef}
                                     type="file"
                                     multiple
-                                    accept=".pdf,.docx,.txt,.md"
+                                    accept=".pdf,.docx,.txt"
                                     className="hidden"
                                     onChange={(e) => {
                                         handleFiles(e.target.files)
@@ -176,8 +246,10 @@ function UploadPage() {
                                             </span>
 
                                             <button
+                                                type="button"
+                                                disabled={isUploading}
                                                 onClick={() => removeFile(index)}
-                                                className="text-gray-400 hover:text-red-500 px-2"
+                                                className="text-gray-400 hover:text-red-500 px-2 disabled:opacity-50"
                                                 title="Remove file"
                                             >
                                                 ✕
@@ -191,13 +263,17 @@ function UploadPage() {
 
                             {/* Upload button */}
                             <button
+                                type="button"
                                 onClick={handleUpload}
-                                disabled={files.length === 0}
+                                disabled={files.length === 0 || isUploading}
                                 className="mt-5 bg-violet-600 hover:bg-violet-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-xs font-medium px-4 py-2.5 rounded-lg transition"
                             >
-                                ⇧ Upload {files.length > 0
-                                    ? `${files.length} ${files.length === 1 ? "file" : "files"}`
-                                    : "files"}
+                                {isUploading
+                                    ? "Uploading..."
+                                    : `⇧ Upload ${files.length > 0
+                                        ? `${files.length} ${files.length === 1 ? "file" : "files"}`
+                                        : "files"}`
+                                }
                             </button>
 
                         </div>
@@ -211,9 +287,7 @@ function UploadPage() {
 
                             <div className="flex flex-col gap-6">
 
-                                {/* Reliable sources */}
                                 <div className="flex gap-3">
-
                                     <div className="w-9 h-9 shrink-0 bg-violet-50 rounded-lg flex items-center justify-center text-violet-600">
                                         ▤
                                     </div>
@@ -227,12 +301,9 @@ function UploadPage() {
                                             Upload current material that reflects your expertise.
                                         </p>
                                     </div>
-
                                 </div>
 
-                                {/* Sensitive data */}
                                 <div className="flex gap-3">
-
                                     <div className="w-9 h-9 shrink-0 bg-violet-50 rounded-lg flex items-center justify-center text-violet-600">
                                         ♙
                                     </div>
@@ -246,12 +317,9 @@ function UploadPage() {
                                             Remove personal or confidential information before uploading.
                                         </p>
                                     </div>
-
                                 </div>
 
-                                {/* File status */}
                                 <div className="flex gap-3">
-
                                     <div className="w-9 h-9 shrink-0 bg-violet-50 rounded-lg flex items-center justify-center text-violet-600">
                                         ▱
                                     </div>
@@ -265,7 +333,6 @@ function UploadPage() {
                                             Files become available to your twin after processing.
                                         </p>
                                     </div>
-
                                 </div>
 
                             </div>

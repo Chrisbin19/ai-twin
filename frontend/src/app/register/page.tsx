@@ -158,7 +158,7 @@ function RegisterPage() {
                                 Already have an account?
                             </span>
 
-                            <Link className="text-violet-700 font-medium text-[13px]" to="/">Sign in</Link>
+                            <Link className="text-violet-700 font-medium text-[13px]" to="/login">Sign in</Link>
 
                         </p>
 

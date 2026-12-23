@@ -1,24 +1,30 @@
 import Rightbar from "../../components/rightbar/rightbar";
-import {Link,useNavigate} from "react-router-dom";
-import {useState} from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { toast } from "sonner"
 
 function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const navigate = useNavigate();
-    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
-    const res = await fetch("/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-    if (res.ok) {
-      navigate("/dashboard");
-    } else {
-      setError("Wrong email or password");
+    try{
+      const res = await fetch("/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      if (res.ok) {
+        toast.success("Login successful")
+        navigate("/")
+      } else {
+        setError("Wrong email or password")
+      }
+    } catch(error){
+      toast.error("Something went wrong. Please try again.")
     }
   }
   return (
@@ -75,7 +81,7 @@ function LoginPage() {
                   placeholder="you@example.com"
                   required
                   className="w-full h-11 px-3 border border-gray-300 rounded-md text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
-                  value = {email}
+                  value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
 
@@ -97,7 +103,7 @@ function LoginPage() {
                   placeholder="Enter your password"
                   required
                   className="w-full h-11 px-3 border border-gray-300 rounded-md text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
-                  value = {password}
+                  value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
 

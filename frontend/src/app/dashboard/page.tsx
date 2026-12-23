@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "../../auth/AuthContext";
 
 function Dashboard() {
+    const { user, loading, logout } = useAuth()
     return (
         <div className="min-h-screen flex flex-col">
 
@@ -34,15 +36,32 @@ function Dashboard() {
                     </div>
 
                     {/* Authentication Buttons */}
-                    <div className="flex items-center gap-3">
-                        <Link to="/" className="px-5 py-2.5 text-sm font-medium text-gray-800 border border-gray-200 rounded-lg hover:bg-gray-50 transition duration-200">
-                            Log in
-                        </Link>
+                    {!loading && (user ? (
+                        <div className="flex items-center gap-8">
+                            <div className="flex items-center gap-2">
+                                <div className="w-9 h-9 shrink-0 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center text-sm font-semibold uppercase">
+                                    {user.username[0]}
+                                </div>
+                                <p className="hidden sm:block max-w-32 truncate text-sm font-medium text-gray-800">
+                                    {user.username}
+                                </p>
+                            </div>
 
-                        <Link to="/register" className="px-5 py-2.5 bg-violet-600 hover:bg-violet-700 text-white text-sm font-medium rounded-lg transition duration-200">
-                            Sign up
-                        </Link>
-                    </div>
+                            <button onClick={logout} className="px-4 py-2 bg-white text-red-600 text-sm font-medium border border-red-200 rounded-lg hover:bg-red-50 hover:border-red-300 transition duration-200">
+                                Logout
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="flex items-center gap-3">
+                            <Link to="/login" className="px-5 py-2.5 text-sm font-medium text-gray-800 border border-gray-200 rounded-lg hover:bg-gray-50 transition duration-200">
+                                Log in
+                            </Link>
+
+                            <Link to="/register" className="px-5 py-2.5 bg-violet-600 hover:bg-violet-700 text-white text-sm font-medium rounded-lg transition duration-200">
+                                Sign up
+                            </Link>
+                        </div>
+                    ))}
 
                 </div>
             </nav>
@@ -172,7 +191,7 @@ function Dashboard() {
 
                         {/* Step 1 */}
                         <div className="bg-violet-50 rounded-xl p-6 flex flex-col gap-3">
-                            
+
 
                             <h3 className="text-lg font-bold text-[#251447]">
                                 Find an expert
@@ -186,7 +205,7 @@ function Dashboard() {
 
                         {/* Step 2 */}
                         <div className="bg-violet-50 rounded-xl p-6 flex flex-col gap-3">
-                            
+
 
                             <h3 className="text-lg font-bold text-[#251447]">
                                 Ask questions
@@ -200,7 +219,7 @@ function Dashboard() {
 
                         {/* Step 3 */}
                         <div className="bg-violet-50 rounded-xl p-6 flex flex-col gap-3">
-                            
+
 
                             <h3 className="text-lg font-bold text-[#251447]">
                                 Connect with experts
