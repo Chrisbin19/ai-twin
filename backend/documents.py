@@ -4,6 +4,7 @@ from database import engine
 from auth import get_current_user
 from chunker import chunk_pages
 from document_extractor import extract_pages
+from embeddings import embed_texts
 
 import logging
 import os
@@ -48,6 +49,9 @@ async def upload_document(
     chunks = chunk_pages(pages)
     if not chunks:
         raise HTTPException(status_code=400, detail="No text found in the document")
+
+    embeddings= embed_texts([chunk["text"] for chunk in chunks])
+    print("chunks:", len(chunks), "embeddings:", len(embeddings))
 
     # try:
     #     extracted_text = extract_text(content, extension)
