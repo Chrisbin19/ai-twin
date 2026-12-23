@@ -1,3 +1,4 @@
+import logging
 from fastapi import APIRouter, HTTPException, UploadFile, File, Form, Depends
 from sqlalchemy import text
 from database import engine
@@ -5,16 +6,15 @@ from auth import get_current_user
 from chunker import chunk_pages
 from document_extractor import extract_pages
 from embeddings import embed_texts
+logger = logging.getLogger(__name__)
 
-import logging
-import os
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 allowed_extensions={".pdf", ".docx", ".txt"}
 max_file_size=10*1024*1024
 
 @router.post("/upload")
-async def upload_document(
+def upload_document(
     file: UploadFile = File(...),
     visibility: str = Form("PRIVATE"),
     user: dict = Depends(get_current_user)
