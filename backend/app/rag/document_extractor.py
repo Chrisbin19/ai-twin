@@ -16,7 +16,6 @@ def extract_pages(content: bytes, extension: str) -> list[dict]:
     else:
         raise ValueError("unsupported file format")
 
-    # drop blank pages (and scanned pages, which have no text)
     return [page for page in pages if page["text"].strip()]
 
 
@@ -34,7 +33,6 @@ def _extract_docx(content: bytes) -> str:
     document = Document(BytesIO(content))
     parts = []
 
-    # goes through paragraphs and tables in the order they appear
     for block in document.iter_inner_content():
         if isinstance(block, Table):
             for row in block.rows:
@@ -49,7 +47,6 @@ def _row_text(row) -> str:
     values = []
     previous = None
     for cell in row.cells:
-        # a merged cell is returned once per column, so skip the repeats
         if cell._tc is previous:
             continue
         previous = cell._tc

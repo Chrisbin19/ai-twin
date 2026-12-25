@@ -1,9 +1,8 @@
 import re
 
-CHUNK_SIZE = 500      # maximum characters in one chunk
-CHUNK_OVERLAP = 150   # characters repeated from the previous chunk
+CHUNK_SIZE = 500
+CHUNK_OVERLAP = 150  
 
-# best place to cut first: paragraph, sentence, line, word
 BREAKS = [r"\n\n", r"[.!?]\s", r"\n", r"\s"]
 
 
@@ -28,9 +27,9 @@ def chunk_pages(
 
 def _clean(text: str) -> str:
     text = text.replace("\x00", "").replace("\r\n", "\n")
-    text = re.sub(r"[^\S\n]+", " ", text)     # many spaces -> one space
-    text = re.sub(r" ?\n ?", "\n", text)      # no spaces around line breaks
-    text = re.sub(r"\n{3,}", "\n\n", text)    # at most one blank line
+    text = re.sub(r"[^\S\n]+", " ", text)     
+    text = re.sub(r" ?\n ?", "\n", text)      
+    text = re.sub(r"\n{3,}", "\n\n", text)    
     return text.strip()
 
 
@@ -48,7 +47,6 @@ def _split(text: str, size: int, overlap: int) -> list[str]:
 
 
 def _find_end(text: str, start: int, size: int) -> int:
-    # only look in the second half, so chunks don't become too small
     middle = start + size // 2
     window = text[middle:start + size]
     for pattern in BREAKS:
@@ -59,7 +57,6 @@ def _find_end(text: str, start: int, size: int) -> int:
 
 
 def _next_start(text: str, end: int, overlap: int) -> int:
-    # step back by the overlap, then move forward to the start of a word
     start = end - overlap
     space = re.search(r"\s", text[start:end])
     return start + space.end() if space else start
