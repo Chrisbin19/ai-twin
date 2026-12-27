@@ -279,5 +279,3 @@ def logout(
         secure=False,
         path="/"
     )
-
-    return response

@@ -47,7 +47,7 @@ agent = Agent(
     description="You are the AI assistant of a doctor. You answer visitors' questions on the doctor's behalf.",
     instructions=INSTRUCTIONS,
     markdown=False,
-    telemetry=False,  # don't send usage data to Agno
+    telemetry=False,
 )
 
 
@@ -62,7 +62,6 @@ def answer(question: str, expert_id: str, include_private: bool = False) -> dict
         return {"answer": NO_ANSWER, "sources": []}
 
     response = agent.run(_build_prompt(question, chunks))
-    # Agno can report a failed model call here instead of raising an error
     if response.status != RunStatus.completed or not response.content:
         raise RuntimeError(f"The model did not answer: {response.content}")
 
