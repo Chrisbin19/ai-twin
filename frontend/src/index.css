@@ -1,1 +1,78 @@
 @import "tailwindcss";
+
+/* Chat page */
+@utility chat-focus {
+    &:focus-visible {
+        outline: 2px solid var(--color-violet-600);
+        outline-offset: 2px;
+    }
+}
+
+@utility chat-focus-light {
+    &:focus-visible {
+        outline: 2px solid var(--color-violet-200);
+        outline-offset: 2px;
+    }
+}
+
+.chat-enter {
+    animation: chat-enter 200ms ease-out;
+}
+
+.chat-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-violet-500);
+    animation: chat-dot 1.2s ease-in-out infinite;
+}
+
+.chat-dot:nth-child(2) { animation-delay: 150ms; }
+.chat-dot:nth-child(3) { animation-delay: 300ms; }
+
+.chat-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-left: 3px;
+    vertical-align: -0.15em;
+    background: var(--color-violet-600);
+    animation: chat-dot 1s ease-in-out infinite;
+}
+
+.chat-menu[open] {
+    animation: chat-menu 200ms ease-out;
+}
+
+/* Copy and time appear on hover, but stay visible on touch screens */
+@media (hover: hover) {
+    .chat-row .chat-reveal {
+        opacity: 0;
+        transition: opacity 150ms;
+    }
+
+    .chat-row:is(:hover, :focus-within) .chat-reveal {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chat-page,
+    .chat-page * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+@keyframes chat-enter {
+    from { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes chat-dot {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+}
+
+@keyframes chat-menu {
+    from { transform: translateX(-100%); }
+}
