@@ -10,7 +10,6 @@
  *   /slow                  long wait before the first word
  *   /hang                  no reply, so it times out
  *   /fail                  fails, then works on every second try
- * Open /chat/missing to see the "not available" page.
  */
 import type { Category, ChatEvent } from "../types/chat"
 
@@ -60,11 +59,6 @@ const DEFAULT_SAMPLE = {
 }
 
 let failCount = 0
-
-export async function mockChatExists(expertId: string, signal: AbortSignal): Promise<boolean> {
-    await wait(400, signal)
-    return expertId !== "missing"
-}
 
 export async function* mockStreamReply(
     question: string,

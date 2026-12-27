@@ -22,8 +22,8 @@ function Dashboard() {
 
                     {/* Navigation Links */}
                     <div className="hidden md:flex items-center gap-8">
-                        <Link to="/experts" className="text-sm font-medium text-gray-700 hover:text-violet-600">
-                            Explore Experts
+                        <Link to="/chat" className="text-sm font-medium text-gray-700 hover:text-violet-600">
+                            Chat
                         </Link>
 
                         <a href="#how-it-works" className="text-sm font-medium text-gray-700 hover:text-violet-600">
@@ -97,10 +97,10 @@ function Dashboard() {
                             />
 
                             <Link
-                                to="/experts"
+                                to="/chat"
                                 className="whitespace-nowrap px-5 py-3 bg-violet-600 hover:bg-violet-700 text-white text-sm font-medium rounded-lg text-center transition duration-200"
                             >
-                                Explore AI Twins →
+                                Start chatting →
                             </Link>
 
                         </div>
@@ -194,12 +194,12 @@ function Dashboard() {
 
 
                             <h3 className="text-lg font-bold text-[#251447]">
-                                Find an expert
+                                Open the chat
                             </h3>
 
                             <p className="text-sm text-gray-600 leading-relaxed">
-                                Explore available doctors and their AI Twins to find
-                                the expertise relevant to your needs.
+                                Log in and start chatting. One assistant covers all
+                                our experts, so there is no one to choose.
                             </p>
                         </div>
 
@@ -213,7 +213,7 @@ function Dashboard() {
 
                             <p className="text-sm text-gray-600 leading-relaxed">
                                 Ask general questions and receive answers based on
-                                the expert's public knowledge.
+                                our experts' public knowledge.
                             </p>
                         </div>
 

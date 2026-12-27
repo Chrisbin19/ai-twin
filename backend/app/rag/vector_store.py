@@ -41,18 +41,13 @@ def save_chunks(
         )
 
 
-def search(
-    question: str, expert_id: str, include_private: bool = False, limit: int = 5
-) -> list[dict]:
-    """Return the closest chunks of one expert, best match first.
+def search(question: str, include_private: bool = False, limit: int = 5) -> list[dict]:
+    """Return the closest chunks from every expert's documents, best match first.
 
     [{"text": "...", "name": "file.pdf", "page": 1, "distance": 0.32}]
     Only PUBLIC chunks are returned unless include_private is True.
     """
-    if include_private:
-        where = {"expert_id": expert_id}
-    else:
-        where = {"$and": [{"expert_id": expert_id}, {"visibility": "PUBLIC"}]}
+    where = None if include_private else {"visibility": "PUBLIC"}
 
     result = collection.query(
         query_embeddings=[embed_question(question)],

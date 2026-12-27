@@ -23,7 +23,7 @@ function App() {
                 <Route path="/expert/upload" element={<UploadPage />} />
             </Route>
           <Route element={<ProtectedRoute />}>
-            <Route path="/chat/:expertId" element={<ChatPage />} />
+            <Route path="/chat" element={<ChatPage />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>

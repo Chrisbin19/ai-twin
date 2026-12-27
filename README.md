@@ -1,10 +1,10 @@
 # AI Twin
 
-AI Twin is a chatbot that answers visitors' questions on a doctor's behalf, using only the documents the doctor has uploaded. It uses retrieval-augmented generation (RAG): it finds the most relevant passages in those documents and has an LLM write an answer from them.
+AI Twin is a chatbot that answers questions using only the documents uploaded by the experts. It uses retrieval-augmented generation (RAG): it finds the most relevant passages in those documents and has an LLM write an answer from them.
 
 If the documents don't contain the answer, the twin is instructed to say so instead of guessing. It is also instructed not to diagnose or give personal medical advice, and to direct emergencies to emergency services.
 
-> **Status:** in development. Document upload, search and answering work, and you can chat from the terminal. The chat API and chat screen are not built yet. See [Project status](#project-status).
+> **Status:** in development. Document upload, search, answering and the chat page work. Conversations are not saved yet. See [Project status](#project-status).
 
 ## How it works
 
@@ -16,13 +16,13 @@ flowchart LR
     D --> E[(ChromaDB)]
     A -. name, owner, visibility .-> P[(PostgreSQL)]
     subgraph Chat
-        Q[Visitor's question] --> S[Find closest chunks] --> L[LLM writes the answer] --> R[Answer and sources]
+        Q[Question] --> S[Find closest chunks] --> L[LLM writes the answer] --> R[Answer and sources]
     end
     E --> S
 ```
 
-- **Visibility:** each document is `PUBLIC` or `PRIVATE`. Visitor searches only cover `PUBLIC` documents. The filter is applied in the database query, not left to the LLM.
-- **Separate knowledge:** every search is limited to one expert's documents.
+- **Visibility:** each document is `PUBLIC` or `PRIVATE`. Visitors get answers from `PUBLIC` documents only. Experts get answers from both. The filter is applied in the database query, not left to the LLM.
+- **Shared knowledge:** all experts add to one knowledge base. A search covers every expert's documents, so nobody has to choose an expert. The uploader is still recorded.
 - **Relevance cutoff:** if no chunk is close enough to the question, a fixed reply is returned without calling the LLM.
 
 ## Tech stack
@@ -113,11 +113,13 @@ Run the commands below from `backend/`.
    ```
 
 3. **Upload documents.** Log in with `POST /auth/login`, then use `POST /documents/upload`. Set `visibility` to `PUBLIC`, because the default is `PRIVATE`. Sample files are in `ai-twin-dataset/public`.
-4. **Chat in the terminal,** as a visitor would:
+4. **Chat.** Log in to the frontend and open `/chat`, or chat in the terminal as a visitor:
 
    ```
-   uv run python -m scripts.check_chat you@example.com
+   uv run python -m scripts.check_chat
    ```
+
+   Add `--expert` to search `PRIVATE` documents too.
 
 ## API
 
@@ -128,6 +130,7 @@ Run the commands below from `backend/`.
 | `GET` | `/auth/me` | Logged in | Get the current user |
 | `POST` | `/auth/logout` | Anyone | Clear the session cookie |
 | `POST` | `/documents/upload` | Experts | Upload a PDF, DOCX or TXT file, up to 10 MB |
+| `POST` | `/twin/chat` | Logged in | Ask a question. Experts also get answers from `PRIVATE` documents |
 | `GET` | `/db-check` | Anyone | Check the database connection |
 
 ## Project structure
@@ -139,6 +142,7 @@ ai-twin/
 │   │   ├── main.py                FastAPI app
 │   │   ├── api/                   Routes
 │   │   │   ├── auth.py            Accounts, login and sessions
+│   │   │   ├── chat.py            Chat route
 │   │   │   └── documents.py       Upload route
 │   │   ├── core/                  Shared setup
 │   │   │   ├── database.py        Database connection
@@ -179,24 +183,24 @@ From `backend/`:
 | `uv run python -m scripts.check_chunks <file>` | How a file is split |
 | `uv run python -m scripts.check_embeddings` | That similar sentences score higher |
 | `uv run python -m scripts.check_search` | Search results and access rules, using temporary data |
-| `uv run python -m scripts.check_chat <expert-email>` | Full answers from your uploaded documents |
+| `uv run python -m scripts.check_chat [--expert]` | Full answers from your uploaded documents |
 
 ## Troubleshooting
 
 - **Internal server error on every database route:** the database is probably stopped. Run `docker compose up -d`.
 - **`relation "users" does not exist`:** the tables haven't been created. See step 2.
 - **403 when uploading:** the account is still a visitor. Run `uv run python -m scripts.make_expert <email>`.
-- **The twin never finds anything:** check that the documents were uploaded as `PUBLIC`. `scripts/check_chat.py` lists the files it can search.
+- **The twin never finds anything for a visitor:** check that the documents were uploaded as `PUBLIC`. `scripts/check_chat.py` lists the files it can search.
 - **A different app opens on port 8000:** use `127.0.0.1` instead of `localhost`, or stop the other app.
 
 ## Project status
 
-**Working:** accounts and login, document upload, chunking, embeddings, filtered search, answers with sources.
+**Working:** accounts and login, document upload, chunking, embeddings, filtered search, answers with sources, chat API and chat page.
 
 **Not built yet:**
 
-- `POST /chat`, saved conversations and memory of earlier messages
-- A chat screen, and connecting the upload page to the API
+- Saved conversations and memory of earlier messages
+- Showing sources on the chat page
 - Listing and deleting documents through the API
 
 **Known limits:**
