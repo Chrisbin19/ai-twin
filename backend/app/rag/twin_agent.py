@@ -1,4 +1,4 @@
-"""Answer a visitor's question from the doctor's documents."""
+"""Answer a question from the documents uploaded by all experts."""
 import os
 
 from agno.agent import Agent
@@ -51,11 +51,11 @@ agent = Agent(
 )
 
 
-def answer(question: str, expert_id: str, include_private: bool = False) -> dict:
+def answer(question: str, include_private: bool = False) -> dict:
     """Return {"answer": "...", "sources": [{"name": "file.pdf", "page": 1}]}."""
     chunks = [
         chunk
-        for chunk in search(question, expert_id, include_private)
+        for chunk in search(question, include_private)
         if chunk["distance"] <= MAX_DISTANCE
     ]
     if not chunks:

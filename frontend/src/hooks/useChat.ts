@@ -5,7 +5,7 @@ import type { AssistantMessage, ChatMessage } from "../types/chat"
 const TIMEOUT_MS = 20_000 // give up after this long without anything new
 const STOPPED = "stopped"
 
-export function useChat(expertId: string) {
+export function useChat() {
     const [messages, setMessages] = useState<ChatMessage[]>([])
     const activeRequest = useRef<AbortController | null>(null)
 
@@ -41,7 +41,7 @@ export function useChat(expertId: string) {
             let hasText = false
             let finished = false
 
-            for await (const event of streamReply(expertId, question, controller.signal)) {
+            for await (const event of streamReply(question, controller.signal)) {
                 controller.signal.throwIfAborted()
                 restartTimer()
 

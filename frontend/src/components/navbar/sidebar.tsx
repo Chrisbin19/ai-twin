@@ -3,6 +3,7 @@ import { NavLink, Link } from "react-router-dom"
 
 function Sidebar() {
     const menuItems = [
+        { name: "Chat", path: "/chat", icon: "✧" },
         { name: "Profile", path: "/expert/profile", icon: "♙" },
         { name: "Upload files", path: "/expert/upload", icon: "⇧" },
         { name: "Manage files", path: "/expert/manage-files", icon: "▤" },

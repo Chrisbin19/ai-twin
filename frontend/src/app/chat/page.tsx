@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react"
-import { Link, useParams } from "react-router-dom"
+import { useRef } from "react"
 import ChatHeader from "../../components/chat/ChatHeader"
 import ChatInput from "../../components/chat/ChatInput"
 import ChatSidebar from "../../components/chat/ChatSidebar"
@@ -8,49 +7,9 @@ import WelcomeScreen from "../../components/chat/WelcomeScreen"
 import { ArrowDownIcon, CloseIcon } from "../../components/chat/icons"
 import { useChat } from "../../hooks/useChat"
 import { useStickToBottom } from "../../hooks/useStickToBottom"
-import { chatExists } from "../../services/chat"
 
 function ChatPage() {
-    const { expertId = "" } = useParams()
-    // the key starts a fresh chat when the address changes to another expert
-    return <ChatLoader key={expertId} expertId={expertId} />
-}
-
-function ChatLoader({ expertId }: { expertId: string }) {
-    const [state, setState] = useState<"loading" | "ready" | "missing" | "error">("loading")
-
-    useEffect(() => {
-        const controller = new AbortController()
-        chatExists(expertId, controller.signal)
-            .then(exists => setState(exists ? "ready" : "missing"))
-            .catch(() => {
-                if (!controller.signal.aborted) setState("error")
-            })
-        return () => controller.abort()
-    }, [expertId])
-
-    if (state === "loading") return <ChatSkeleton />
-    if (state === "ready") return <Chat expertId={expertId} />
-
-    return (
-        <main className="min-h-dvh flex flex-col items-center justify-center px-6 text-center bg-linear-to-b from-violet-50 to-white">
-            <h1 className="text-2xl font-bold text-[#251447]">
-                {state === "missing" ? "This chat isn't available" : "The chat couldn't be loaded"}
-            </h1>
-            <p className="mt-3 max-w-sm text-[15px] text-gray-600 leading-relaxed">
-                {state === "missing"
-                    ? "The link may be wrong, or the assistant may have been removed."
-                    : "Check your connection, then reload the page."}
-            </p>
-            <Link to="/" className="mt-6 px-5 py-2.5 bg-violet-600 hover:bg-violet-700 text-white text-sm font-medium rounded-lg transition chat-focus">
-                Go to home
-            </Link>
-        </main>
-    )
-}
-
-function Chat({ expertId }: { expertId: string }) {
-    const { messages, isReplying, send, stop, retry, reset } = useChat(expertId)
+    const { messages, isReplying, send, stop, retry, reset } = useChat()
     const hasMessages = messages.length > 0
     const { scrollRef, contentRef, isAtBottom, scrollToBottom } = useStickToBottom(hasMessages)
 
@@ -150,27 +109,6 @@ function Chat({ expertId }: { expertId: string }) {
                 </div>
             </dialog>
 
-        </div>
-    )
-}
-
-function ChatSkeleton() {
-    return (
-        <div role="status" className="chat-page h-dvh flex bg-linear-to-b from-violet-50 to-white">
-            <span className="sr-only">Loading the chat</span>
-            <div className="hidden lg:block w-[260px] shrink-0 bg-[#20143e]" />
-            <div className="flex-1 flex flex-col">
-                <div className="h-16 bg-white/80 border-b border-gray-200" />
-                <div className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-16 flex flex-col items-center gap-5 animate-pulse">
-                    <div className="w-16 h-16 rounded-2xl bg-violet-100" />
-                    <div className="w-64 h-8 rounded-lg bg-violet-100" />
-                    <div className="mt-6 w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {[1, 2, 3, 4].map(card => (
-                            <div key={card} className="h-20 rounded-2xl bg-violet-100/70" />
-                        ))}
-                    </div>
-                </div>
-            </div>
         </div>
     )
 }

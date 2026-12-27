@@ -1,35 +1,29 @@
-"""Chat with an expert's twin in the terminal:  python -m scripts.check_chat expert@example.com"""
+"""Chat with the twin in the terminal, as a visitor:  python -m scripts.check_chat
+
+Add --expert to search PRIVATE documents too, as an expert would.
+"""
 import sys
 
-from sqlalchemy import text
-
-from app.core.database import engine
 from app.rag.twin_agent import answer
 from app.rag.vector_store import collection
 
-if len(sys.argv) != 2:
-    sys.exit("Usage: python -m scripts.check_chat expert@example.com")
+if sys.argv[1:] not in ([], ["--expert"]):
+    sys.exit("Usage: python -m scripts.check_chat [--expert]")
+is_expert = "--expert" in sys.argv
 
-query = text("SELECT user_id FROM users WHERE email = :email AND role = 'expert'")
-with engine.connect() as connection:
-    expert_id = connection.execute(query, {"email": sys.argv[1].strip().lower()}).scalar()
-if expert_id is None:
-    sys.exit("No expert found with that email")
-expert_id = str(expert_id)
-
-# list what a visitor can search
+# list what this person can search
 saved = collection.get(
-    where={"$and": [{"expert_id": expert_id}, {"visibility": "PUBLIC"}]},
+    where=None if is_expert else {"visibility": "PUBLIC"},
     include=["metadatas"],
 )
-files = sorted({details["name"] for details in saved["metadatas"]})
-print(f"{len(files)} PUBLIC files, {len(saved['ids'])} chunks")
-for name in files:
-    print("  -", name)
+files = sorted({(details["name"], details["visibility"]) for details in saved["metadatas"]})
+print(f"{len(files)} files, {len(saved['ids'])} chunks")
+for name, visibility in files:
+    print(f"  - {name} ({visibility})")
 
-print("\nAsk a question as a visitor, or press Enter to quit.")
+print(f"\nAsk a question as {'an expert' if is_expert else 'a visitor'}, or press Enter to quit.")
 while question := input("\nYou: ").strip():
-    result = answer(question, expert_id)
+    result = answer(question, include_private=is_expert)
     print("\nTwin:", result["answer"])
     for source in result["sources"]:
         page = f", page {source['page']}" if source["page"] else ""
