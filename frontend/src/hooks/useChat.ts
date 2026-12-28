@@ -1,3 +1,4 @@
+// Save as: src/hooks/useChat.ts
 import { useCallback, useEffect, useRef, useState } from "react"
 import { streamReply } from "../services/chat"
 import { loadMessages } from "../services/conversations"
@@ -57,8 +58,10 @@ export function useChat(onSaved: () => void) {
                     hasText = true
                     update(reply => ({ text: reply.text + event.text, status: "streaming" }))
                 }
+                if (event.type === "sources") update(() => ({ sources: event.sources }))
                 if (event.type === "done") {
                     finished = true
+                    update(() => ({ messageId: event.message_id ?? null }))
                     if (event.conversation_id) {
                         setConversationId(event.conversation_id)
                         onSaved()
@@ -90,6 +93,9 @@ export function useChat(onSaved: () => void) {
             text: "",
             status: "waiting",
             category: null,
+            sources: [],
+            messageId: null,
+            expertChatId: null,
             sentAt: new Date(),
         }
         setMessages(current => [
@@ -106,7 +112,15 @@ export function useChat(onSaved: () => void) {
         setMessages(current =>
             current.map(message =>
                 message.id === reply.id
-                    ? { ...reply, text: "", status: "waiting", category: null, sentAt: new Date() }
+                    ? {
+                        ...reply,
+                        text: "",
+                        status: "waiting",
+                        category: null,
+                        sources: [],
+                        messageId: null,
+                        sentAt: new Date(),
+                    }
                     : message
             )
         )
@@ -114,6 +128,17 @@ export function useChat(onSaved: () => void) {
         const index = messages.findIndex(message => message.id === reply.id)
         const earlier = messages.slice(0, Math.max(index - 1, 0))
         void runReply(reply.id, reply.question, toHistory(earlier))
+    }
+
+    /** Remember that a reply's question was sent to an expert. */
+    const linkExpertChat = (replyId: string, expertChatId: string) => {
+        setMessages(current =>
+            current.map(message =>
+                message.id === replyId && message.role === "assistant"
+                    ? { ...message, expertChatId }
+                    : message
+            )
+        )
     }
 
     const reset = () => {
@@ -148,7 +173,10 @@ export function useChat(onSaved: () => void) {
             (message.status === "waiting" || message.status === "streaming")
     )
 
-    return { messages, conversationId, isReplying, isOpening, send, stop: cancel, retry, reset, open }
+    return {
+        messages, conversationId, isReplying, isOpening,
+        send, stop: cancel, retry, reset, open, linkExpertChat,
+    }
 }
 
 /** The last few messages of this chat, without replies that failed or were stopped. */
@@ -164,13 +192,22 @@ function toHistory(messages: ChatMessage[]): HistoryItem[] {
 
 function fromSaved(saved: SavedMessage[]): ChatMessage[] {
     let question = ""
-    return saved.map(({ role, category, content, created_at }) => {
+    return saved.map(({ message_id, role, category, content, sources, expert_chat_id, created_at }) => {
         const shared = { id: newId(), text: content, sentAt: new Date(created_at) }
         if (role === "user") {
             question = content
             return { ...shared, role: "visitor" }
         }
-        return { ...shared, role: "assistant", question, category, status: "done" }
+        return {
+            ...shared,
+            role: "assistant",
+            question,
+            category,
+            sources: sources ?? [],
+            messageId: message_id,
+            expertChatId: expert_chat_id,
+            status: "done",
+        }
     })
 }
 

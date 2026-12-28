@@ -20,12 +20,15 @@ CREATE TABLE conversations (
     status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE'
         CHECK (status IN ('ACTIVE', 'CLOSED')),
     title VARCHAR(80), -- shown in the sidebar; the start of the first question
+    closed_by UUID REFERENCES users(user_id), -- the user or expert who closed it
+    closed_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CHECK (conversation_type = 'CHATBOT' OR expert_id IS NOT NULL)
 );
 
 CREATE INDEX conversations_user_updated_idx ON conversations (user_id, updated_at DESC);
+CREATE INDEX conversations_expert_updated_idx ON conversations (expert_id, updated_at DESC);
 
 -- one row per message; message_id always increases, so it gives the order within a chat
 CREATE TABLE messages (
@@ -33,10 +36,17 @@ CREATE TABLE messages (
     conversation_id UUID NOT NULL REFERENCES conversations(conversation_id) ON DELETE CASCADE,
     -- who wrote it: the chat's user_id, the AI twin, or the chat's expert_id
     role VARCHAR(20) NOT NULL CHECK (role IN ('user', 'assistant', 'expert')),
-    category VARCHAR(20), -- AI replies only, such as 'answered' or 'emergency'
+    category VARCHAR(20), -- AI replies only: 'answered', 'not_covered', 'unrelated' or 'unclear'
     content TEXT NOT NULL,
+    sources JSONB, -- AI replies only: the documents and pages used
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE INDEX messages_conversation_idx ON messages (conversation_id, message_id);
+
+-- EXPERT chats only: the 'not_covered' AI reply this chat was started from
+ALTER TABLE conversations
+    ADD COLUMN forwarded_from BIGINT UNIQUE REFERENCES messages(message_id) ON DELETE SET NULL;
 
 CREATE INDEX messages_conversation_idx ON messages (conversation_id, message_id);
 

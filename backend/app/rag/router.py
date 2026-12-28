@@ -13,7 +13,7 @@ load_dotenv()
 
 logger = logging.getLogger(__name__)
 
-Category = Literal["greeting", "closing", "emergency", "out_of_scope", "question"]
+Category = Literal["greeting", "closing", "emergency", "out_of_scope", "unclear", "question"]
 
 
 class Route(BaseModel):
@@ -43,10 +43,15 @@ INSTRUCTIONS = [
     "greeting: only a greeting, or asking who you are or what you can do.",
     "closing: only thanks, goodbye, or a short acknowledgement such as 'ok' or 'got it'. A greeting "
     "that also says thanks or goodbye is closing.",
-    "out_of_scope: clearly unrelated to health or the clinic.",
+    "out_of_scope: clearly unrelated to people's health or the clinic, such as sports, news, "
+    "coding, homework or the health of animals.",
+    "unclear: random text, or a message whose meaning you cannot tell even with the chat.",
     "If a message fits more than one category, choose the first that fits in this order: "
-    "emergency, question, closing, greeting, out_of_scope.",
-    "If the message is unclear or looks like a follow-up, such as 'why?', choose question.",
+    "emergency, question, closing, greeting, out_of_scope, unclear.",
+    "A follow-up such as 'why?' is a question if the chat shows what it refers to. If there is "
+    "nothing it could refer to, choose unclear.",
+    "A question you can understand is never unclear, even if it is short, misspelled or in "
+    "another language.",
     "Choose the category of the new message, not of the earlier ones. But if it continues an "
     "emergency from the chat, such as 'it is getting worse', choose emergency.",
     # full_question

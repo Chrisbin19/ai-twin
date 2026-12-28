@@ -1,25 +1,24 @@
+// Save as: src/app/expert/dashboard/page.tsx
 import { Link } from "react-router-dom";
 import "@fontsource-variable/schibsted-grotesk";
 import { useAuth } from "../../../auth/AuthContext";
+import { useExpertChats } from "../../../hooks/useExpertChats";
+import type { ExpertChatSummary } from "../../../types/expertChat";
 import Sidebar from "../sidebar/page";
-
-type Question = {
-    id: string;
-    text: string;
-    date: string;
-    source?: string;
-};
-
-// These stay empty until the chatbot saves questions.
-// Later, load them from the backend.
-const unanswered: Question[] = [];
-const answered: Question[] = [];
 
 const focus =
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine";
 
+const dateFormat = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
+
+const isWaiting = (chat: ExpertChatSummary) =>
+    chat.status === "ACTIVE" && chat.last_role !== "expert";
+
 function ExpertDashboard() {
     const { user } = useAuth();
+    const { chats, status } = useExpertChats();
+    const waiting = chats.filter(isWaiting);
+    const answered = chats.filter((chat) => !isWaiting(chat));
 
     return (
         <div className="flex min-h-screen bg-wall text-ink font-['Schibsted_Grotesk_Variable',sans-serif]">
@@ -48,27 +47,36 @@ function ExpertDashboard() {
                         </Link>
                     </header>
 
-                    {/* Unanswered questions */}
+                    {/* Questions waiting for a reply */}
                     <section className="bg-pine text-white px-5 py-7 sm:px-10 sm:py-9 grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-x-12 gap-y-7">
                         <div>
                             <h2 className="text-3xl font-bold leading-[1.12] tracking-[-0.025em] text-balance">
-                                {unanswered.length === 0
-                                    ? "No unanswered questions"
-                                    : `${unanswered.length} ${unanswered.length === 1 ? "question" : "questions"} your documents couldn't answer`}
+                                {status === "loading" && "Loading questions..."}
+                                {status === "failed" && "Couldn't load the questions"}
+                                {status === "ready" && (waiting.length === 0
+                                    ? "No questions waiting"
+                                    : `${waiting.length} ${waiting.length === 1 ? "question" : "questions"} waiting for you`)}
                             </h2>
                             <p className="mt-3 max-w-[36ch] leading-relaxed text-mist">
-                                {unanswered.length === 0
-                                    ? "When your documents can't answer a visitor, their question will show here."
-                                    : "Upload a public document that covers these, and your twin can answer them next time."}
+                                {waiting.length === 0
+                                    ? "When the documents can't answer a visitor, they can send their question to you."
+                                    : "The documents couldn't answer these, so visitors are asking you."}
                             </p>
                         </div>
 
-                        {unanswered.length > 0 && (
+                        {waiting.length > 0 && (
                             <ul className="divide-y divide-pine-line">
-                                {unanswered.map((question) => (
-                                    <li key={question.id} className="py-3.5 first:pt-0 last:pb-0 flex items-baseline justify-between gap-5">
-                                        <span className="min-w-0 font-semibold wrap-anywhere">{question.text}</span>
-                                        <span className="shrink-0 text-sm text-mist">{question.date}</span>
+                                {waiting.slice(0, 5).map((chat) => (
+                                    <li key={chat.conversation_id} className="py-3.5 first:pt-0 last:pb-0 flex items-baseline justify-between gap-5">
+                                        <Link
+                                            to={`/expert/questions?chat=${chat.conversation_id}`}
+                                            className="min-w-0 font-semibold wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marker"
+                                        >
+                                            {chat.title}
+                                        </Link>
+                                        <span className="shrink-0 text-sm text-mist">
+                                            {dateFormat.format(new Date(chat.updated_at))}
+                                        </span>
                                     </li>
                                 ))}
                             </ul>
@@ -79,9 +87,9 @@ function ExpertDashboard() {
                     <section>
                         <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 pb-4 border-b border-line">
                             <h2 className="text-2xl font-bold tracking-[-0.02em]">
-                                Recently answered
+                                Recent chats
                             </h2>
-                            {answered.length > 0 && (
+                            {chats.length > 0 && (
                                 <Link to="/expert/questions" className={`underline underline-offset-4 ${focus}`}>
                                     See all visitor questions
                                 </Link>
@@ -90,17 +98,24 @@ function ExpertDashboard() {
 
                         {answered.length === 0 ? (
                             <p className="py-5 text-muted">
-                                No visitor questions yet. They will show here once visitors start chatting.
+                                Chats you have replied to or closed will show here.
                             </p>
                         ) : (
                             <ul className="divide-y divide-line">
-                                {answered.map((question) => (
-                                    <li key={question.id} className="py-4 grid grid-cols-1 lg:grid-cols-[1.4fr_1fr_5.5rem] gap-x-8 gap-y-1.5">
-                                        <span className="font-semibold wrap-anywhere">{question.text}</span>
-                                        <span className="text-muted wrap-anywhere">
-                                            {question.source && <>From {question.source}</>}
+                                {answered.slice(0, 5).map((chat) => (
+                                    <li key={chat.conversation_id} className="py-4 grid grid-cols-1 lg:grid-cols-[1.4fr_1fr_5.5rem] gap-x-8 gap-y-1.5">
+                                        <Link
+                                            to={`/expert/questions?chat=${chat.conversation_id}`}
+                                            className={`font-semibold wrap-anywhere underline-offset-4 hover:underline ${focus}`}
+                                        >
+                                            {chat.title}
+                                        </Link>
+                                        <span className="text-muted">
+                                            {chat.status === "CLOSED" ? "Closed" : "You replied"}
                                         </span>
-                                        <span className="text-muted">{question.date}</span>
+                                        <span className="text-muted">
+                                            {dateFormat.format(new Date(chat.updated_at))}
+                                        </span>
                                     </li>
                                 ))}
                             </ul>
