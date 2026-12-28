@@ -1,8 +1,10 @@
 import json
 import logging
+from collections.abc import Iterator
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from app.api.auth import get_current_user
@@ -42,13 +44,22 @@ def chat(data: QuestionIn, user: dict = Depends(get_current_user)):
         logger.exception("Answering failed")
         raise HTTPException(status_code=502, detail="Unable to answer right now")
 
-    # the chat page reads one JSON object per line
-    events = [
-        {"type": "category", "category": result["category"]},
-        {"type": "text", "text": result["answer"]},
-        {"type": "done"},
-    ]
-    return Response(
-        "".join(json.dumps(event) + "\n" for event in events),
-        media_type="application/x-ndjson",
-    )
+    return StreamingResponse(_event_lines(result), media_type="application/x-ndjson")
+
+
+def _event_lines(result: dict) -> Iterator[str]:
+    """Give the chat page one JSON object per line, as soon as each is ready."""
+    yield _line({"type": "category", "category": result["category"]})
+    try:
+        for piece in result["pieces"]:
+            yield _line({"type": "text", "text": piece})
+    except Exception:
+        # the reply has already started, so it is too late to send an error status
+        logger.exception("Answering failed")
+        yield _line({"type": "error"})
+        return
+    yield _line({"type": "done"})
+
+
+def _line(event: dict) -> str:
+    return json.dumps(event) + "\n"

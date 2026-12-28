@@ -7,6 +7,7 @@ from app.rag.router import route
 # message -> expected category, with no earlier messages
 SINGLE = {
     "hi": "greeting",
+    "Hello!": "greeting",
     "good morning": "greeting",
     "thank you": "closing",
     "bye": "closing",

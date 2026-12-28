@@ -1,9 +1,10 @@
 """Answer a question from the documents uploaded by all experts."""
 import os
+from collections.abc import Iterator
 
 from agno.agent import Agent
 from agno.models.litellm import LiteLLMOpenAI
-from agno.run.base import RunStatus
+from agno.run.agent import RunCancelledEvent, RunContentEvent, RunErrorEvent
 from dotenv import load_dotenv
 
 from app.rag.router import route
@@ -71,8 +72,9 @@ agent = Agent(
 def answer(
     question: str, include_private: bool = False, history: list[dict] | None = None
 ) -> dict:
-    """Return {"category": "answered", "answer": "...", "sources": [{"name": "file.pdf", "page": 1}]}.
+    """Return {"category": "answered", "pieces": ..., "sources": [{"name": "file.pdf", "page": 1}]}.
 
+    pieces gives the answer's text bit by bit, while the LLM is still writing it.
     history is the current chat, oldest first: [{"role": "user", "text": "..."}]
     """
     routed = route(question, history)
@@ -80,7 +82,7 @@ def answer(
         return {
             # the chat page has no "closing" category, and shows it like a greeting
             "category": "greeting" if routed.category == "closing" else routed.category,
-            "answer": FIXED_REPLIES[routed.category],
+            "pieces": iter([FIXED_REPLIES[routed.category]]),
             "sources": [],
         }
 
@@ -92,13 +94,25 @@ def answer(
         if chunk["distance"] <= MAX_DISTANCE
     ]
     if not chunks:
-        return {"category": "needs_expert", "answer": NO_ANSWER, "sources": []}
+        return {"category": "needs_expert", "pieces": iter([NO_ANSWER]), "sources": []}
 
-    response = agent.run(_build_prompt(question, chunks))
-    if response.status != RunStatus.completed or not response.content:
-        raise RuntimeError(f"The model did not answer: {response.content}")
+    return {
+        "category": "answered",
+        "pieces": _stream_answer(_build_prompt(question, chunks)),
+        "sources": _sources(chunks),
+    }
 
-    return {"category": "answered", "answer": response.content, "sources": _sources(chunks)}
+
+def _stream_answer(prompt: str) -> Iterator[str]:
+    has_text = False
+    for event in agent.run(prompt, stream=True):
+        if isinstance(event, (RunErrorEvent, RunCancelledEvent)):
+            raise RuntimeError(f"The model did not finish: {event}")
+        if isinstance(event, RunContentEvent) and event.content:
+            has_text = True
+            yield event.content
+    if not has_text:
+        raise RuntimeError("The model returned no text")
 
 
 def _build_prompt(question: str, chunks: list[dict]) -> str:

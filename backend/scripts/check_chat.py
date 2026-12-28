@@ -25,11 +25,13 @@ print(f"\nAsk a question as {'an expert' if is_expert else 'a visitor'}, or pres
 history = []
 while question := input("\nYou: ").strip():
     result = answer(question, include_private=is_expert, history=history[-6:])
-    history += [
-        {"role": "user", "text": question},
-        {"role": "assistant", "text": result["answer"]},
-    ]
-    print("\nTwin:", result["answer"])
+    print("\nTwin: ", end="")
+    text = ""
+    for piece in result["pieces"]:
+        text += piece
+        print(piece, end="", flush=True)
+    print()
+    history += [{"role": "user", "text": question}, {"role": "assistant", "text": text}]
     for source in result["sources"]:
         page = f", page {source['page']}" if source["page"] else ""
         print(f"  source: {source['name']}{page}")
