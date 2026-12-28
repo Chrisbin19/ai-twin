@@ -1,3 +1,4 @@
+import { apiFetch } from "../auth/api"
 import type { Conversation, SavedMessage } from "../types/chat"
 import { MOCK_CHAT } from "./chat"
 
@@ -18,7 +19,7 @@ export async function deleteConversation(id: string): Promise<void> {
 }
 
 async function request(url: string, options?: RequestInit) {
-    const response = await fetch(url, { credentials: "include", ...options })
+    const response = await apiFetch(url, options) // renews an expired login
     if (!response.ok) throw new Error(`Request failed (${response.status})`)
     return response
 }
