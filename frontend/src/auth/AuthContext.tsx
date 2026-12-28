@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react"
 import type { ReactNode } from "react"
+import { apiFetch } from "./api"
 
 const API = ""
 
@@ -24,7 +25,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
-        fetch(`${API}/auth/me`, { credentials: "include" })
+        apiFetch("/auth/me")
             .then(res => (res.ok ? res.json() : null))
             .then(setUser)
             .catch(() => setUser(null))
