@@ -10,6 +10,7 @@ export const MOCK_CHAT = import.meta.env.DEV && import.meta.env.VITE_MOCK_CHAT =
 export async function* streamReply(
     question: string,
     history: HistoryItem[],
+    conversationId: string | null,
     signal: AbortSignal
 ): AsyncGenerator<ChatEvent> {
     if (MOCK_CHAT) {
@@ -20,7 +21,7 @@ export async function* streamReply(
     const response = await apiFetch("/twin/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question, history }),
+        body: JSON.stringify({ question, history, conversation_id: conversationId }),
         signal,
     })
     if (!response.ok || !response.body) {

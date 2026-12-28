@@ -1,10 +1,20 @@
 import { Link } from "react-router-dom"
 import { toast } from "sonner"
 import { useAuth } from "../../auth/AuthContext"
-import { LogoutIcon, PlusIcon } from "./icons"
+import type { Conversation } from "../../types/chat"
+import { LogoutIcon, PlusIcon, TrashIcon } from "./icons"
+
+type Props = {
+    conversations: Conversation[]
+    loadFailed: boolean
+    openId: string | null
+    onNewChat: () => void
+    onOpen: (chat: Conversation) => void
+    onDelete: (chat: Conversation) => void
+}
 
 /** Contents of the dark side panel. Used beside the chat on desktop and in the slide-in menu on phones. */
-function ChatSidebar({ onNewChat }: { onNewChat: () => void }) {
+function ChatSidebar({ conversations, loadFailed, openId, onNewChat, onOpen, onDelete }: Props) {
     const { user, logout } = useAuth()
 
     const handleLogout = () => {
@@ -29,6 +39,42 @@ function ChatSidebar({ onNewChat }: { onNewChat: () => void }) {
                 <PlusIcon className="w-4 h-4" />
                 New chat
             </button>
+
+            <nav aria-label="Your chats" className="flex-1 min-h-0 mt-5 mb-3 -mx-2 px-2 overflow-y-auto">
+                {loadFailed && (
+                    <p className="px-3 py-2 text-sm text-violet-200">Couldn't load your chats.</p>
+                )}
+                <ul className="flex flex-col gap-1">
+                    {conversations.map(chat => {
+                        const isOpen = chat.conversation_id === openId
+                        return (
+                            <li
+                                key={chat.conversation_id}
+                                className={`flex items-center rounded-lg transition ${isOpen ? "bg-[#3a2860]" : "hover:bg-[#30204f]"}`}
+                            >
+                                <button
+                                    type="button"
+                                    onClick={() => onOpen(chat)}
+                                    aria-current={isOpen ? "true" : undefined}
+                                    title={chat.title}
+                                    className="min-w-0 flex-1 truncate px-3 py-2.5 rounded-lg text-left text-sm chat-focus-light"
+                                >
+                                    {chat.title}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => onDelete(chat)}
+                                    aria-label={`Delete chat: ${chat.title}`}
+                                    title="Delete"
+                                    className="w-9 h-9 shrink-0 rounded-lg flex items-center justify-center text-violet-300 hover:text-white transition chat-focus-light"
+                                >
+                                    <TrashIcon className="w-4 h-4" />
+                                </button>
+                            </li>
+                        )
+                    })}
+                </ul>
+            </nav>
 
             {user && (
                 <div className="mt-auto pt-4 border-t border-[#3a2860] flex items-center gap-3">

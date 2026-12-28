@@ -1,4 +1,5 @@
-import { useRef } from "react"
+import { useRef, useState } from "react"
+import { toast } from "sonner"
 import ChatHeader from "../../components/chat/ChatHeader"
 import ChatInput from "../../components/chat/ChatInput"
 import ChatSidebar from "../../components/chat/ChatSidebar"
@@ -6,16 +7,20 @@ import MessageList from "../../components/chat/MessageList"
 import WelcomeScreen from "../../components/chat/WelcomeScreen"
 import { ArrowDownIcon, CloseIcon } from "../../components/chat/icons"
 import { useChat } from "../../hooks/useChat"
+import { useConversations } from "../../hooks/useConversations"
 import { useStickToBottom } from "../../hooks/useStickToBottom"
+import type { Conversation } from "../../types/chat"
 
 function ChatPage() {
-    const { messages, isReplying, send, stop, retry, reset } = useChat()
+    const { conversations, loadFailed, refresh, remove } = useConversations()
+    const { messages, conversationId, isReplying, isOpening, send, stop, retry, reset, open } = useChat(refresh)
     const hasMessages = messages.length > 0
     const { scrollRef, contentRef, isAtBottom, scrollToBottom } = useStickToBottom(hasMessages)
 
     const inputRef = useRef<HTMLTextAreaElement>(null)
     const menuRef = useRef<HTMLDialogElement>(null)
     const confirmRef = useRef<HTMLDialogElement>(null)
+    const [chatToDelete, setChatToDelete] = useState<Conversation | null>(null)
 
     const ask = (question: string) => {
         send(question)
@@ -29,21 +34,53 @@ function ChatPage() {
 
     const newChat = () => {
         menuRef.current?.close()
-        if (hasMessages) confirmRef.current?.showModal()
-        else inputRef.current?.focus()
-    }
-
-    const confirmNewChat = () => {
-        confirmRef.current?.close()
         reset()
         inputRef.current?.focus()
     }
+
+    const openChat = async (chat: Conversation) => {
+        menuRef.current?.close()
+        if (chat.conversation_id === conversationId) return
+        try {
+            await open(chat.conversation_id)
+            scrollToBottom()
+        } catch {
+            toast.error("Couldn't open this chat. Please try again.")
+        }
+    }
+
+    const askToDelete = (chat: Conversation) => {
+        setChatToDelete(chat)
+        confirmRef.current?.showModal()
+    }
+
+    const confirmDelete = async () => {
+        confirmRef.current?.close()
+        if (!chatToDelete) return
+        try {
+            await remove(chatToDelete.conversation_id)
+            if (chatToDelete.conversation_id === conversationId) reset()
+        } catch {
+            toast.error("Couldn't delete this chat. Please try again.")
+        }
+    }
+
+    const sidebar = (
+        <ChatSidebar
+            conversations={conversations}
+            loadFailed={loadFailed}
+            openId={conversationId}
+            onNewChat={newChat}
+            onOpen={openChat}
+            onDelete={askToDelete}
+        />
+    )
 
     return (
         <div className="chat-page h-dvh flex overflow-hidden bg-linear-to-b from-violet-50 to-white">
 
             <aside className="hidden lg:block w-[260px] shrink-0">
-                <ChatSidebar onNewChat={newChat} />
+                {sidebar}
             </aside>
 
             <main className="relative flex-1 min-w-0 flex flex-col">
@@ -68,7 +105,7 @@ function ChatPage() {
                             <ArrowDownIcon />
                         </button>
                     )}
-                    <ChatInput inputRef={inputRef} isReplying={isReplying} onSend={ask} onStop={stop} />
+                    <ChatInput inputRef={inputRef} isReplying={isReplying} isOpening={isOpening} onSend={ask} onStop={stop} />
                 </div>
             </main>
 
@@ -79,7 +116,7 @@ function ChatPage() {
                 onClick={event => event.target === event.currentTarget && event.currentTarget.close()}
                 className="chat-menu w-[280px] h-dvh max-h-none backdrop:bg-black/40"
             >
-                <ChatSidebar onNewChat={newChat} />
+                {sidebar}
                 <button
                     type="button"
                     onClick={() => menuRef.current?.close()}
@@ -92,19 +129,19 @@ function ChatPage() {
 
             <dialog
                 ref={confirmRef}
-                aria-labelledby="new-chat-title"
+                aria-labelledby="delete-chat-title"
                 className="m-auto w-[calc(100%-2rem)] max-w-sm p-6 rounded-2xl bg-white shadow-xl backdrop:bg-black/40"
             >
-                <h2 id="new-chat-title" className="text-lg font-semibold text-[#251447]">Start a new chat?</h2>
-                <p className="mt-2 text-sm text-gray-600 leading-relaxed">
-                    This conversation will be cleared and can't be brought back.
+                <h2 id="delete-chat-title" className="text-lg font-semibold text-[#251447]">Delete this chat?</h2>
+                <p className="mt-2 text-sm text-gray-600 leading-relaxed wrap-anywhere">
+                    "{chatToDelete?.title}" will be deleted and can't be brought back.
                 </p>
                 <div className="mt-6 flex justify-end gap-3">
                     <button type="button" onClick={() => confirmRef.current?.close()} className="px-4 py-2.5 text-sm font-medium text-gray-800 border border-gray-300 rounded-lg hover:bg-gray-50 transition chat-focus">
-                        Keep chatting
+                        Cancel
                     </button>
-                    <button type="button" onClick={confirmNewChat} className="px-4 py-2.5 text-sm font-medium text-white bg-violet-600 hover:bg-violet-700 rounded-lg transition chat-focus">
-                        New chat
+                    <button type="button" onClick={confirmDelete} className="px-4 py-2.5 text-sm font-medium text-white bg-red-700 hover:bg-red-800 rounded-lg transition chat-focus">
+                        Delete
                     </button>
                 </div>
             </dialog>

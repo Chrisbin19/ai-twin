@@ -21,6 +21,16 @@ class Route(BaseModel):
     full_question: str  # the message rewritten so it makes sense without the chat
 
 
+# when the whole message is one of these, the category is known without an LLM call
+QUICK_CATEGORIES: dict[str, Category] = {
+    **dict.fromkeys(
+        ["hi", "hii", "hello", "hey", "good morning", "good afternoon", "good evening"], "greeting"
+    ),
+    **dict.fromkeys(
+        ["thanks", "thank you", "thank you so much", "bye", "goodbye"], "closing"
+    ),
+}
+
 INSTRUCTIONS = [
     "Do two things with the visitor's new message: choose its category, and rewrite it as "
     "full_question. Do not answer it.",
@@ -72,6 +82,10 @@ def route(message: str, history: list[dict] | None = None) -> Route:
     history is the current chat, oldest first: [{"role": "user", "text": "..."}]
     If the call fails, the message is treated as a question so the visitor still gets a reply.
     """
+    quick = QUICK_CATEGORIES.get(message.lower().strip(" .,!"))
+    if quick:
+        return Route(category=quick, full_question=message)
+
     try:
         response = router_agent.run(_build_prompt(message, history or []))
         if response.status == RunStatus.completed and isinstance(response.content, Route):
