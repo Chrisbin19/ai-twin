@@ -6,6 +6,7 @@ from agno.models.litellm import LiteLLMOpenAI
 from agno.run.base import RunStatus
 from dotenv import load_dotenv
 
+from app.rag.router import route
 from app.rag.vector_store import search
 
 load_dotenv()
@@ -16,6 +17,22 @@ NO_ANSWER = (
     "I don't have information about that. Please contact the clinic directly. "
     "If this is an emergency, call 112, or 108 for an ambulance."
 )
+
+# these categories get a fixed reply, so they need no search and no second LLM call
+FIXED_REPLIES = {
+    "greeting": (
+        "Hello! I'm the clinic's AI assistant. You can ask me about clinic hours, "
+        "appointments or general health information."
+    ),
+    "closing": "Happy to help! Take care, and feel free to ask if anything else comes up.",
+    "emergency": (
+        "Please don't wait for a reply here or an appointment. Call 112, or 108 for an "
+        "ambulance, right now, and stay with someone if you can."
+    ),
+    "out_of_scope": (
+        "I can only help with questions about the clinic and general health information."
+    ),
+}
 
 INSTRUCTIONS = [
     # where answers come from
@@ -51,21 +68,37 @@ agent = Agent(
 )
 
 
-def answer(question: str, include_private: bool = False) -> dict:
-    """Return {"answer": "...", "sources": [{"name": "file.pdf", "page": 1}]}."""
+def answer(
+    question: str, include_private: bool = False, history: list[dict] | None = None
+) -> dict:
+    """Return {"category": "answered", "answer": "...", "sources": [{"name": "file.pdf", "page": 1}]}.
+
+    history is the current chat, oldest first: [{"role": "user", "text": "..."}]
+    """
+    routed = route(question, history)
+    if routed.category in FIXED_REPLIES:
+        return {
+            # the chat page has no "closing" category, and shows it like a greeting
+            "category": "greeting" if routed.category == "closing" else routed.category,
+            "answer": FIXED_REPLIES[routed.category],
+            "sources": [],
+        }
+
+    # from here on only the full question is used, so the answer can't rely on earlier replies
+    question = routed.full_question
     chunks = [
         chunk
         for chunk in search(question, include_private)
         if chunk["distance"] <= MAX_DISTANCE
     ]
     if not chunks:
-        return {"answer": NO_ANSWER, "sources": []}
+        return {"category": "needs_expert", "answer": NO_ANSWER, "sources": []}
 
     response = agent.run(_build_prompt(question, chunks))
     if response.status != RunStatus.completed or not response.content:
         raise RuntimeError(f"The model did not answer: {response.content}")
 
-    return {"answer": response.content, "sources": _sources(chunks)}
+    return {"category": "answered", "answer": response.content, "sources": _sources(chunks)}
 
 
 def _build_prompt(question: str, chunks: list[dict]) -> str:
