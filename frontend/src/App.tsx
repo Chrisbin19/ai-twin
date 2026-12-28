@@ -11,6 +11,7 @@ import { AuthProvider } from "./auth/AuthContext";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import GuestRoute from "./auth/GuestRoute";
 import HomeRoute from "./auth/HomeRoute";
+import VisitorQuestions from "./app/expert/questions/page";
 
 function App() {
   return (
@@ -36,6 +37,7 @@ function App() {
           <Route element={<ProtectedRoute role="expert" />}>
             <Route path="/expert/dashboard" element={<ExpertDashboard />} />
             <Route path="/expert/upload" element={<UploadPage />} />
+            <Route path="/expert/questions" element={<VisitorQuestions />} />
           </Route>
 
           <Route path="*" element={<NotFound />} />
