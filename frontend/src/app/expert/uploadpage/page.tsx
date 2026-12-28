@@ -2,6 +2,7 @@ import { useRef, useState } from "react"
 import { toast } from "sonner"
 import "@fontsource-variable/schibsted-grotesk"
 import Sidebar from "../sidebar/page"
+import { apiFetch } from "../../../auth/api"
 
 type SelectedFile = {
     id: string
@@ -79,9 +80,8 @@ function UploadPage() {
             formData.append("visibility", visibility)
 
             try {
-                const response = await fetch("/documents/upload", {
+                const response = await apiFetch("/documents/upload", {
                     method: "POST",
-                    credentials: "include",
                     body: formData,
                 })
 
@@ -145,11 +145,10 @@ function UploadPage() {
                                     setIsDragging(false)
                                     if (!isUploading) handleFiles(e.dataTransfer.files)
                                 }}
-                                className={`min-h-64 px-6 py-10 flex flex-col items-center justify-center text-center border-2 border-dashed transition-colors ${
-                                    isDragging
+                                className={`min-h-64 px-6 py-10 flex flex-col items-center justify-center text-center border-2 border-dashed transition-colors ${isDragging
                                         ? "border-[#251447] bg-[#dcd3ee]"
                                         : "border-[#a79fb8] bg-[#eceaf1]"
-                                }`}
+                                    }`}
                             >
                                 <p className="text-2xl font-bold tracking-[-0.02em]">
                                     {isDragging ? "Drop to add" : "Drag your files here"}

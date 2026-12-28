@@ -1,3 +1,4 @@
+import { apiFetch } from "../auth/api"
 import type { ChatEvent, HistoryItem } from "../types/chat"
 import { mockStreamReply } from "./chatMock"
 
@@ -16,9 +17,8 @@ export async function* streamReply(
         return
     }
 
-    const response = await fetch("/twin/chat", {
+    const response = await apiFetch("/twin/chat", {
         method: "POST",
-        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question, history }),
         signal,
