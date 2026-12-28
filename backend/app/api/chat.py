@@ -60,6 +60,7 @@ def _event_lines(
 ) -> Iterator[str]:
     """Give the chat page one JSON object per line, as soon as each is ready."""
     reply = ""
+    message_id = None
     yield _line({"type": "category", "category": result["category"]})
     try:
         for piece in result["pieces"]:
@@ -71,15 +72,22 @@ def _event_lines(
         yield _line({"type": "error"})
         return
 
+    if result["sources"]:
+        yield _line({"type": "sources", "sources": result["sources"]})
+
     # the whole answer has been sent, so saving can't delay it; stopped replies never get here
     try:
-        conversation_id = save_exchange(
-            user_id, conversation_id, question, reply, result["category"]
+        conversation_id, message_id = save_exchange(
+            user_id, conversation_id, question, reply, result["category"], result["sources"]
         )
     except Exception:
         logger.exception("Saving the chat failed")
     yield _line(
-        {"type": "done", "conversation_id": str(conversation_id) if conversation_id else None}
+        {
+            "type": "done",
+            "conversation_id": str(conversation_id) if conversation_id else None,
+            "message_id": message_id,
+        }
     )
 
 
