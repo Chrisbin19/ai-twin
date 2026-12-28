@@ -1,9 +1,5 @@
-<<<<<<< HEAD
 import { apiFetch } from "../auth/api"
-import type { ChatEvent } from "../types/chat"
-=======
 import type { ChatEvent, HistoryItem } from "../types/chat"
->>>>>>> origin/main
 import { mockStreamReply } from "./chatMock"
 
 // Mock replies are only possible in development, so a real visitor can never get one.
