@@ -6,7 +6,6 @@ import "@fontsource-variable/schibsted-grotesk"
 import ChatHeader from "../../components/chat/ChatHeader"
 import ChatInput from "../../components/chat/ChatInput"
 import ChatSidebar from "../../components/chat/ChatSidebar"
-import CommonQuestions from "../../components/chat/CommonQuestions"
 import ExpertChat from "../../components/chat/ExpertChat"
 import MessageList from "../../components/chat/MessageList"
 import WelcomeScreen from "../../components/chat/WelcomeScreen"
@@ -70,11 +69,6 @@ function ChatPage() {
         linkExpertChat(replyId, chatId)
         void refreshExpertChats()
         openExpertChat(chatId)
-    }
-
-    const askFromBoard = (question: string) => {
-        ask(question)
-        inputRef.current?.focus({ preventScroll: true })
     }
 
     const newChat = () => {
@@ -151,7 +145,7 @@ function ChatPage() {
                 <ChatHeader onOpenMenu={() => menuRef.current?.showModal()} onNewChat={newChat} />
 
                 <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
-                    <div ref={contentRef} className={hasMessages ? "" : "min-h-full flex flex-col justify-end"}>
+                    <div ref={contentRef} className={hasMessages ? "" : "min-h-full flex flex-col justify-center"}>
                         {hasMessages
                             ? (
                                 <ExpertChatContext.Provider value={{ ask: askAnExpert, open: openExpertChat }}>
@@ -174,10 +168,9 @@ function ChatPage() {
                             Jump to latest
                         </button>
                     )}
-                    <div className="max-w-5xl mx-auto px-4 sm:px-8 pb-4">
+                    <div className="max-w-5xl mx-auto px-4 sm:px-8 pb-6 sm:pb-10">
                         <ChatInput inputRef={inputRef} isReplying={isReplying} isOpening={isOpening} onSend={ask} onStop={stop} />
-                        <CommonQuestions hidden={hasMessages} onAsk={askFromBoard} />
-                        <p className="mt-3 text-[0.8125rem] leading-relaxed text-mist">
+                        <p className="mt-4 sm:mt-5 text-[0.8125rem] leading-relaxed text-mist">
                             Answers are written by AI and aren't medical advice. In an emergency call{" "}
                             <a href="tel:112" className="font-semibold text-white underline underline-offset-2 chat-focus-light">112</a>, or{" "}
                             <a href="tel:108" className="font-semibold text-white underline underline-offset-2 chat-focus-light">108</a> for an ambulance.

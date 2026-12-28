@@ -87,3 +87,8 @@ def set_visibility(document_id: str, visibility: str) -> None:
 def delete_document(document_id: str) -> None:
     """Remove every chunk of one document."""
     collection.delete(where={"document_id": document_id})
+
+
+def delete_expert_documents(expert_id: str) -> None:
+    """Remove every chunk of every document this expert uploaded."""
+    collection.delete(where={"expert_id": expert_id})

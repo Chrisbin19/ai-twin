@@ -13,6 +13,7 @@ import GuestRoute from "./auth/GuestRoute";
 import AuthLayout from "./components/auth/AuthLayout";
 import HomeRoute from "./auth/HomeRoute";
 import VisitorQuestions from "./app/expert/questions/page";
+import ManageUsers from "./app/admin/users/page";
 import DocumentsPage from "./app/expert/documents/page";
 
 function App() {
@@ -32,17 +33,22 @@ function App() {
             </Route>
           </Route>
 
-          {/* Any logged-in user */}
-          <Route element={<ProtectedRoute />}>
+          {/* Visitors and experts */}
+          <Route element={<ProtectedRoute roles={["visitor", "expert"]} />}>
             <Route path="/chat" element={<ChatPage />} />
           </Route>
 
           {/* Experts only */}
-          <Route element={<ProtectedRoute role="expert" />}>
+          <Route element={<ProtectedRoute roles={["expert"]} />}>
             <Route path="/expert/dashboard" element={<ExpertDashboard />} />
             <Route path="/expert/upload" element={<UploadPage />} />
             <Route path="/expert/questions" element={<VisitorQuestions />} />
             <Route path="/expert/documents" element={<DocumentsPage />} />
+          </Route>
+
+          {/* Admins only. This is their one page. */}
+          <Route element={<ProtectedRoute roles={["admin"]} />}>
+            <Route path="/admin/users" element={<ManageUsers />} />
           </Route>
 
           <Route path="*" element={<NotFound />} />

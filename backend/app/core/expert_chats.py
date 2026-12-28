@@ -10,6 +10,19 @@ from app.core.database import engine
 
 TITLE_LENGTH = 80  # the size of the title column
 
+# the expert with the fewest open chats, or a random one if there is a tie
+# :user_id is who asked the question, because nobody can be their own expert
+PICK_EXPERT = text("""
+    SELECT u.user_id
+    FROM users u
+    LEFT JOIN conversations c ON c.expert_id = u.user_id
+        AND c.conversation_type = 'EXPERT' AND c.status = 'ACTIVE'
+    WHERE u.role = 'expert' AND u.user_id <> :user_id
+    GROUP BY u.user_id
+    ORDER BY COUNT(c.conversation_id), RANDOM()
+    LIMIT 1
+""")
+
 
 class NotForwardable(Exception):
     """The reply isn't the user's, or the AI twin didn't mark it as needs_expert."""
@@ -46,17 +59,6 @@ def forward_question(user_id: UUID, message_id: int) -> UUID:
         LIMIT 1
     """)
     find_chat = text("SELECT conversation_id FROM conversations WHERE forwarded_from = :message_id")
-    # the expert with the fewest open chats, or a random one if there is a tie
-    pick_expert = text("""
-        SELECT u.user_id
-        FROM users u
-        LEFT JOIN conversations c ON c.expert_id = u.user_id
-            AND c.conversation_type = 'EXPERT' AND c.status = 'ACTIVE'
-        WHERE u.role = 'expert'
-        GROUP BY u.user_id
-        ORDER BY COUNT(c.conversation_id), RANDOM()
-        LIMIT 1
-    """)
     create_chat = text("""
         INSERT INTO conversations (user_id, expert_id, conversation_type, title, forwarded_from)
         VALUES (:user_id, :expert_id, 'EXPERT', :title, :message_id)
@@ -80,7 +82,7 @@ def forward_question(user_id: UUID, message_id: int) -> UUID:
         if existing:
             return existing
 
-        expert_id = connection.execute(pick_expert).scalar_one_or_none()
+        expert_id = connection.execute(PICK_EXPERT, {"user_id": user_id}).scalar_one_or_none()
         if expert_id is None:
             raise NoExpert
 

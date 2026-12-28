@@ -25,6 +25,19 @@ flowchart LR
 - **Shared knowledge:** all experts add to one knowledge base. A search covers every expert's documents, so nobody has to choose an expert. The uploader is still recorded.
 - **Relevance cutoff:** if no chunk is close enough to the question, a fixed reply is returned without calling the LLM.
 
+## Roles
+
+| Role | Can do | How to get it |
+| --- | --- | --- |
+| Visitor | Chat, and send unanswered questions to an expert | Sign up |
+| Expert | Also upload documents, search `PRIVATE` ones and reply to visitors | An admin switches them on `/admin/users` |
+| Admin | Manage users, on that one page | `scripts/make_admin.py` only |
+
+- **An expert who becomes a visitor** keeps their documents in the knowledge base. Their open chats move to other experts.
+- **Removing a user** deletes their account, chats, documents and closed expert chats. Their open expert chats move to other experts.
+- Both are refused if there are open chats and no other expert to take them.
+- Admin accounts can't be changed or removed on the page.
+
 ## Tech stack
 
 | Area | Tools |
@@ -108,11 +121,13 @@ npm run dev
 Run the commands below from `backend/`.
 
 1. **Create an account** with `POST /auth/signup`. New accounts are always visitors.
-2. **Make it an expert:**
+2. **Make it an expert.** Create an admin, log in to the frontend with it, and switch the account to Expert:
 
    ```
-   uv run python -m scripts.make_expert you@example.com
+   uv run python -m scripts.make_admin admin@example.com
    ```
+
+   Without the frontend, run `uv run python -m scripts.make_expert you@example.com` instead.
 
 3. **Upload documents.** Log in with `POST /auth/login`, then use `POST /documents/upload`. Set `visibility` to `PUBLIC`, because the default is `PRIVATE`. Sample files are in `ai-twin-dataset/public`.
 4. **Chat.** Log in to the frontend and open `/chat`, or chat in the terminal as a visitor:
@@ -136,6 +151,9 @@ Run the commands below from `backend/`.
 | `GET` | `/twin/conversations` | Logged in | List your latest 30 chats |
 | `GET` | `/twin/conversations/{id}/messages` | Logged in | Get the messages of one of your chats |
 | `DELETE` | `/twin/conversations/{id}` | Logged in | Delete one of your chats |
+| `GET` | `/users` | Admins | List every user |
+| `PATCH` | `/users/{id}` | Admins | Make a user a visitor or an expert |
+| `DELETE` | `/users/{id}` | Admins | Remove a user |
 | `GET` | `/db-check` | Anyone | Check the database connection |
 
 ## Project structure
@@ -149,11 +167,13 @@ ai-twin/
 │   │   │   ├── auth.py            Accounts, login and sessions
 │   │   │   ├── chat.py            Chat route
 │   │   │   ├── conversations.py   Saved chat routes
-│   │   │   └── documents.py       Upload route
+│   │   │   ├── documents.py       Upload route
+│   │   │   └── users.py           Admin routes for managing users
 │   │   ├── core/                  Shared setup
 │   │   │   ├── conversations.py   Saves and reads chats
 │   │   │   ├── database.py        Database connection
-│   │   │   └── security.py        Passwords and tokens
+│   │   │   ├── security.py        Passwords and tokens
+│   │   │   └── users.py           Lists, changes and removes users
 │   │   └── rag/                   From document to answer
 │   │       ├── document_extractor.py  Text from PDF, DOCX and TXT
 │   │       ├── chunker.py         Splits text into overlapping chunks
@@ -162,6 +182,7 @@ ai-twin/
 │   │       └── twin_agent.py      The twin's rules and answers
 │   ├── migrations/            SQL to update an existing database
 │   └── scripts/
+│       ├── make_admin.py          Creates an admin
 │       ├── make_expert.py         Turns a visitor into an expert
 │       ├── check_*.py             Scripts for checking each stage
 │       └── experiments/           Early standalone demos
@@ -197,7 +218,7 @@ From `backend/`:
 
 - **Internal server error on every database route:** the database is probably stopped. Run `docker compose up -d`.
 - **`relation "users" does not exist`:** the tables haven't been created. See step 2.
-- **403 when uploading:** the account is still a visitor. Run `uv run python -m scripts.make_expert <email>`.
+- **403 when uploading:** the account is still a visitor. An admin can switch it to Expert, or run `uv run python -m scripts.make_expert <email>`.
 - **The twin never finds anything for a visitor:** check that the documents were uploaded as `PUBLIC`. `scripts/check_chat.py` lists the files it can search.
 - **A different app opens on port 8000:** use `127.0.0.1` instead of `localhost`, or stop the other app.
 
