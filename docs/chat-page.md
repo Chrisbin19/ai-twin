@@ -15,7 +15,8 @@ App.tsx                      route: /chat (login required)
     ├── MessageList          shown after the first message
     │   └── MessageBubble    one message
     │       ├── TypingIndicator
-    │       └── EmergencyCard
+    │       ├── EmergencyCard
+    │       └── ReplyExtras
     ├── ChatInput            text box, Ask and Stop
     └── CommonQuestions      questions to pick from, before the first message
 ```
@@ -55,7 +56,8 @@ All paths below are inside `frontend/`.
 | `WelcomeScreen.tsx` | The "What would you like to know?" heading | Appears instantly without an LLM call |
 | `CommonQuestions.tsx` | Four clickable questions on the green area. Folds away once a chat starts | Shows visitors what they can ask |
 | `MessageList.tsx` | Shows all messages in order | Also reads each finished reply to screen readers once, not word by word |
-| `MessageBubble.tsx` | Shows one message: the question in the left margin with its answer beside it, or above it on narrow screens. Handles Copy, time, stopped replies, the "contact the clinic" note and the failed message with Try again | Keeps every message state in one file |
+| `MessageBubble.tsx` | Shows one message: the question in the left margin with its answer beside it, or above it on narrow screens. Handles Copy, time, stopped replies and the failed message with Try again | Keeps every message state in one file |
+| `ReplyExtras.tsx` | Under a finished reply: the documents it came from, or an "Ask an expert" button. Shows the "contact the clinic" note when an expert can't be asked | Visitors can check an answer, or get one from a person |
 | `EmergencyCard.tsx` | Red card with buttons to call 112 and 108 | The heading and numbers are fixed in code, so they never depend on what the LLM writes |
 | `TypingIndicator.tsx` | "Looking this up" with a moving highlighter, and a longer message after 5 seconds | Shows that the page hasn't frozen |
 | `ChatInput.tsx` | Text box that grows to five lines. Enter sends, Shift+Enter adds a line, and Ask becomes Stop during a reply. Limit of 1,000 characters | Also stops Enter from sending while someone is choosing a word on a Malayalam or Hindi keyboard |

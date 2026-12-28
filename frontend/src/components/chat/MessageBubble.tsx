@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import type { AssistantMessage, ChatMessage } from "../../types/chat"
 import EmergencyCard from "./EmergencyCard"
+import ReplyExtras from "./ReplyExtras"
 import TypingIndicator from "./TypingIndicator"
 import { CheckIcon, CopyIcon } from "./icons"
 
@@ -41,11 +42,7 @@ function MessageBubble({ message, canRetry, onRetry }: Props) {
                 </div>
             )}
 
-            {category === "needs_expert" && status === "done" && (
-                <p className="px-2 py-0.5 -ml-2 bg-marker font-semibold">
-                    Please contact the clinic for help with this.
-                </p>
-            )}
+            <ReplyExtras message={message} />
 
             {status === "stopped" && <p className="text-sm text-muted">You stopped this reply.</p>}
 

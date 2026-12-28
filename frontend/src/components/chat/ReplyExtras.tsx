@@ -5,7 +5,7 @@ import { useAuth } from "../../auth/AuthContext"
 import type { AssistantMessage } from "../../types/chat"
 import { ExpertChatContext } from "./expertChatContext"
 
-/** Shown under a finished reply: where the answer came from, or a button to ask an expert. */
+/** Shown under a finished reply: where the answer came from, or how to get one from a person. */
 function ReplyExtras({ message }: { message: AssistantMessage }) {
     const { user } = useAuth()
     const expertChat = useContext(ExpertChatContext)
@@ -15,8 +15,8 @@ function ReplyExtras({ message }: { message: AssistantMessage }) {
 
     if (message.sources.length > 0) {
         return (
-            <div className="mt-3 text-sm text-gray-600">
-                <p className="font-medium">Sources</p>
+            <div className="text-sm text-muted">
+                <p className="font-semibold">Sources</p>
                 <ul className="mt-1 flex flex-col gap-0.5">
                     {message.sources.map(({ name, page }) => (
                         <li key={`${name}-${page}`} className="wrap-anywhere">
@@ -29,10 +29,17 @@ function ReplyExtras({ message }: { message: AssistantMessage }) {
     }
 
     const { id, messageId, expertChatId } = message
-    if (message.category !== "needs_expert" || !expertChat || user?.role === "expert") return null
+    if (message.category !== "needs_expert") return null
+
+    const contactClinic = (
+        <p className="px-2 py-0.5 -ml-2 bg-marker font-semibold">
+            Please contact the clinic for help with this.
+        </p>
+    )
+    if (!expertChat || user?.role === "expert") return contactClinic
 
     const buttonStyle =
-        "mt-3 min-h-11 px-5 rounded bg-[#251447] text-white text-sm font-semibold cursor-pointer hover:bg-[#3b2468] disabled:opacity-60 disabled:cursor-wait chat-focus"
+        "min-h-11 px-5 rounded bg-pine text-white font-semibold cursor-pointer hover:bg-pine-deep disabled:opacity-60 disabled:cursor-wait chat-focus"
 
     if (expertChatId) {
         return (
@@ -42,7 +49,7 @@ function ReplyExtras({ message }: { message: AssistantMessage }) {
         )
     }
 
-    if (messageId === null) return null // it wasn't saved, so it can't be sent
+    if (messageId === null) return contactClinic // it wasn't saved, so it can't be sent
 
     const ask = async () => {
         setIsSending(true)
@@ -55,8 +62,8 @@ function ReplyExtras({ message }: { message: AssistantMessage }) {
     }
 
     return (
-        <div className="mt-3">
-            <p className="text-sm text-gray-600">
+        <div>
+            <p className="mb-3 leading-relaxed text-muted">
                 An expert can answer this. They will see your question and your username.
             </p>
             <button type="button" onClick={ask} disabled={isSending} className={buttonStyle}>
