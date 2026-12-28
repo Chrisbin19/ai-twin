@@ -10,6 +10,7 @@ import { Toaster } from "sonner"
 import { AuthProvider } from "./auth/AuthContext";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import GuestRoute from "./auth/GuestRoute";
+import AuthLayout from "./components/auth/AuthLayout";
 import HomeRoute from "./auth/HomeRoute";
 
 function App() {
@@ -23,8 +24,10 @@ function App() {
 
           {/* Only when logged out */}
           <Route element={<GuestRoute />}>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
+            <Route element={<AuthLayout />}>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+            </Route>
           </Route>
 
           {/* Any logged-in user */}

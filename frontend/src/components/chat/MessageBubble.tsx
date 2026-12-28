@@ -3,7 +3,7 @@ import { toast } from "sonner"
 import type { AssistantMessage, ChatMessage } from "../../types/chat"
 import EmergencyCard from "./EmergencyCard"
 import TypingIndicator from "./TypingIndicator"
-import { CheckIcon, CopyIcon, RetryIcon } from "./icons"
+import { CheckIcon, CopyIcon } from "./icons"
 
 type Props = {
     message: ChatMessage
@@ -14,9 +14,9 @@ type Props = {
 function MessageBubble({ message, canRetry, onRetry }: Props) {
     if (message.role === "visitor") {
         return (
-            <li className="chat-row chat-enter flex flex-col items-end">
-                <span className="sr-only">You said:</span>
-                <p className="max-w-[85%] sm:max-w-[75%] px-4 py-3 rounded-2xl rounded-br-md bg-violet-600 text-white text-[15px] leading-relaxed whitespace-pre-wrap wrap-anywhere">
+            <li className="chat-row min-w-0">
+                <span className="sr-only">You asked:</span>
+                <p className="@3xl:pt-0.5 text-lg @3xl:text-[1.0625rem] font-bold leading-snug whitespace-pre-wrap wrap-anywhere">
                     {message.text}
                 </p>
                 <Time date={message.sentAt} />
@@ -26,65 +26,56 @@ function MessageBubble({ message, canRetry, onRetry }: Props) {
 
     const { status, category, text } = message
     const isEmergency = category === "emergency"
-    const showCard = !isEmergency && (text || status === "waiting")
+    const showText = !isEmergency && (text || status === "waiting")
 
     return (
-        <li className="chat-row chat-enter flex items-start gap-3">
-            <span className="hidden sm:flex w-8 h-8 mt-1 shrink-0 rounded-lg bg-violet-100 text-violet-700 items-center justify-center" aria-hidden="true">
-                ✧
-            </span>
+        <li className="chat-row min-w-0 pt-1 @3xl:pt-0 pb-7 flex flex-col items-start gap-3">
+            <span className="sr-only">Assistant:</span>
 
-            <div className="min-w-0 flex-1 flex flex-col items-start gap-2">
-                <span className="sr-only">Assistant:</span>
+            {isEmergency && <EmergencyCard text={text} />}
 
-                {isEmergency && <div className="w-full"><EmergencyCard text={text} /></div>}
+            {showText && (
+                <div className="max-w-[68ch] text-[1.0625rem] leading-[1.65] whitespace-pre-wrap wrap-anywhere">
+                    {text ? text.trimEnd() : <TypingIndicator />}
+                    {status === "streaming" && <span className="chat-cursor" aria-hidden="true" />}
+                </div>
+            )}
 
-                {showCard && (
-                    <div className="max-w-full px-4 py-3 bg-white border border-gray-200 rounded-2xl rounded-tl-md text-[15px] text-gray-800 leading-relaxed whitespace-pre-wrap wrap-anywhere">
-                        {text ? text.trimEnd() : <TypingIndicator />}
-                        {status === "streaming" && <span className="chat-cursor" aria-hidden="true" />}
-                    </div>
-                )}
+            {category === "needs_expert" && status === "done" && (
+                <p className="px-2 py-0.5 -ml-2 bg-marker font-semibold">
+                    Please contact the clinic for help with this.
+                </p>
+            )}
 
-                {category === "needs_expert" && status === "done" && (
-                    <p className="px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">
-                        Please contact the clinic for help with this.
+            {status === "stopped" && <p className="text-sm text-muted">You stopped this reply.</p>}
+
+            {status === "failed" && (
+                <div className="w-full max-w-[68ch] p-5 bg-white border border-line-strong rounded-md">
+                    <p className="font-bold">
+                        {text ? "The reply was cut off" : "The reply didn't come through"}
                     </p>
-                )}
+                    <p className="mt-1 text-muted leading-relaxed">
+                        Try again in a moment. In an emergency, call{" "}
+                        <a href="tel:112" className="font-semibold text-ink underline underline-offset-2 chat-focus">112</a>, or{" "}
+                        <a href="tel:108" className="font-semibold text-ink underline underline-offset-2 chat-focus">108</a> for an ambulance.
+                    </p>
+                    <button
+                        type="button"
+                        disabled={!canRetry}
+                        onClick={() => onRetry(message)}
+                        className="mt-4 min-h-11 px-5 rounded bg-pine text-white font-semibold cursor-pointer hover:bg-pine-deep disabled:opacity-50 disabled:pointer-events-none chat-focus"
+                    >
+                        Try again
+                    </button>
+                </div>
+            )}
 
-                {status === "stopped" && <p className="text-xs text-gray-500">Stopped</p>}
-
-                {status === "failed" && (
-                    <div className="w-full px-4 py-3.5 bg-gray-50 border border-gray-300 rounded-2xl flex flex-wrap items-center gap-x-4 gap-y-3">
-                        <div className="flex-1 min-w-52">
-                            <p className="text-sm font-semibold text-gray-900">
-                                {text ? "The reply was cut off" : "I couldn't reply just now"}
-                            </p>
-                            <p className="mt-1 text-sm text-gray-600 leading-relaxed">
-                                Please try again. In an emergency, call{" "}
-                                <a href="tel:112" className="font-medium text-gray-900 underline">112</a>, or{" "}
-                                <a href="tel:108" className="font-medium text-gray-900 underline">108</a> for an ambulance.
-                            </p>
-                        </div>
-                        <button
-                            type="button"
-                            disabled={!canRetry}
-                            onClick={() => onRetry(message)}
-                            className="min-h-10 px-4 rounded-lg bg-white border border-gray-300 flex items-center gap-2 text-sm font-medium text-gray-800 hover:border-violet-400 hover:text-violet-700 disabled:opacity-50 disabled:pointer-events-none transition chat-focus"
-                        >
-                            <RetryIcon className="w-4 h-4" />
-                            Retry
-                        </button>
-                    </div>
-                )}
-
-                {status === "done" && (
-                    <div className="chat-reveal flex items-center gap-3">
-                        <CopyButton text={text.trimEnd()} />
-                        <time className="text-xs text-gray-500">{formatTime(message.sentAt)}</time>
-                    </div>
-                )}
-            </div>
+            {status === "done" && (
+                <div className="chat-reveal flex items-center gap-4 text-sm text-muted">
+                    <CopyButton text={text.trimEnd()} />
+                    <time>{formatTime(message.sentAt)}</time>
+                </div>
+            )}
         </li>
     )
 }
@@ -111,16 +102,16 @@ function CopyButton({ text }: { text: string }) {
         <button
             type="button"
             onClick={copy}
-            className="min-h-8 px-2 -ml-2 rounded-lg flex items-center gap-1.5 text-xs font-medium text-gray-600 hover:bg-violet-50 hover:text-violet-700 transition chat-focus"
+            className="min-h-8 px-2 -ml-2 rounded flex items-center gap-1.5 font-semibold cursor-pointer hover:bg-shade hover:text-ink chat-focus"
         >
-            {copied ? <CheckIcon className="w-3.5 h-3.5" /> : <CopyIcon className="w-3.5 h-3.5" />}
+            {copied ? <CheckIcon className="w-4 h-4" /> : <CopyIcon className="w-4 h-4" />}
             {copied ? "Copied" : "Copy"}
         </button>
     )
 }
 
 function Time({ date }: { date: Date }) {
-    return <time className="chat-reveal mt-1.5 text-xs text-gray-500">{formatTime(date)}</time>
+    return <time className="chat-reveal block mt-1 text-sm text-muted">{formatTime(date)}</time>
 }
 
 function formatTime(date: Date) {

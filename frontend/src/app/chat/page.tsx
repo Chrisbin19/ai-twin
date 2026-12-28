@@ -1,8 +1,10 @@
 import { useRef, useState } from "react"
 import { toast } from "sonner"
+import "@fontsource-variable/schibsted-grotesk"
 import ChatHeader from "../../components/chat/ChatHeader"
 import ChatInput from "../../components/chat/ChatInput"
 import ChatSidebar from "../../components/chat/ChatSidebar"
+import CommonQuestions from "../../components/chat/CommonQuestions"
 import MessageList from "../../components/chat/MessageList"
 import WelcomeScreen from "../../components/chat/WelcomeScreen"
 import { ArrowDownIcon, CloseIcon } from "../../components/chat/icons"
@@ -27,7 +29,7 @@ function ChatPage() {
         scrollToBottom()
     }
 
-    const askFromCard = (question: string) => {
+    const askFromBoard = (question: string) => {
         ask(question)
         inputRef.current?.focus({ preventScroll: true })
     }
@@ -77,35 +79,44 @@ function ChatPage() {
     )
 
     return (
-        <div className="chat-page h-dvh flex overflow-hidden bg-linear-to-b from-violet-50 to-white">
+        <div className="chat-page h-dvh flex overflow-hidden bg-wall text-ink font-['Schibsted_Grotesk_Variable',sans-serif]">
 
-            <aside className="hidden lg:block w-[260px] shrink-0">
+            <aside className="hidden lg:block w-64 shrink-0">
                 {sidebar}
             </aside>
 
-            <main className="relative flex-1 min-w-0 flex flex-col">
+            <main className="@container flex-1 min-w-0 flex flex-col">
+                <ChatHeader onOpenMenu={() => menuRef.current?.showModal()} onNewChat={newChat} />
+
                 <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
-                    <ChatHeader onOpenMenu={() => menuRef.current?.showModal()} onNewChat={newChat} />
-                    <div ref={contentRef}>
+                    <div ref={contentRef} className={hasMessages ? "" : "min-h-full flex flex-col justify-end"}>
                         {hasMessages
                             ? <MessageList messages={messages} canRetry={!isReplying} onRetry={retry} />
-                            : <WelcomeScreen onAsk={askFromCard} />}
+                            : <WelcomeScreen />}
                     </div>
                 </div>
 
-                <div className="relative">
+                {/* The question box sits on the edge between the pale and the green area */}
+                <div className="relative bg-pine text-white">
                     {!isAtBottom && (
                         <button
                             type="button"
                             onClick={scrollToBottom}
-                            aria-label="Jump to latest"
-                            title="Jump to latest"
-                            className="absolute -top-12 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white border border-gray-200 shadow-md flex items-center justify-center text-gray-700 hover:text-violet-700 transition chat-focus"
+                            className="absolute -top-20 left-1/2 -translate-x-1/2 min-h-10 px-4 rounded bg-pine text-white text-sm font-semibold flex items-center gap-2 cursor-pointer hover:bg-pine-deep chat-focus"
                         >
-                            <ArrowDownIcon />
+                            <ArrowDownIcon className="w-4 h-4" />
+                            Jump to latest
                         </button>
                     )}
-                    <ChatInput inputRef={inputRef} isReplying={isReplying} isOpening={isOpening} onSend={ask} onStop={stop} />
+                    <div className="max-w-5xl mx-auto px-4 sm:px-8 pb-4">
+                        <ChatInput inputRef={inputRef} isReplying={isReplying} isOpening={isOpening} onSend={ask} onStop={stop} />
+                        <CommonQuestions hidden={hasMessages} onAsk={askFromBoard} />
+                        <p className="mt-3 text-[0.8125rem] leading-relaxed text-mist">
+                            Answers are written by AI and aren't medical advice. In an emergency call{" "}
+                            <a href="tel:112" className="font-semibold text-white underline underline-offset-2 chat-focus-light">112</a>, or{" "}
+                            <a href="tel:108" className="font-semibold text-white underline underline-offset-2 chat-focus-light">108</a> for an ambulance.
+                        </p>
+                    </div>
                 </div>
             </main>
 
@@ -114,14 +125,14 @@ function ChatPage() {
                 ref={menuRef}
                 aria-label="Menu"
                 onClick={event => event.target === event.currentTarget && event.currentTarget.close()}
-                className="chat-menu w-[280px] h-dvh max-h-none backdrop:bg-black/40"
+                className="chat-menu w-[280px] h-dvh max-h-none text-ink backdrop:bg-pine-deep/60"
             >
                 {sidebar}
                 <button
                     type="button"
                     onClick={() => menuRef.current?.close()}
                     aria-label="Close menu"
-                    className="absolute top-4 right-3 w-10 h-10 rounded-lg flex items-center justify-center text-violet-200 hover:bg-[#30204f] chat-focus-light"
+                    className="absolute top-2.5 right-3 w-11 h-11 rounded flex items-center justify-center cursor-pointer hover:bg-line chat-focus"
                 >
                     <CloseIcon />
                 </button>
@@ -130,18 +141,18 @@ function ChatPage() {
             <dialog
                 ref={confirmRef}
                 aria-labelledby="delete-chat-title"
-                className="m-auto w-[calc(100%-2rem)] max-w-sm p-6 rounded-2xl bg-white shadow-xl backdrop:bg-black/40"
+                className="m-auto w-[calc(100%-2rem)] max-w-sm p-6 rounded-md bg-white text-ink backdrop:bg-pine-deep/60"
             >
-                <h2 id="delete-chat-title" className="text-lg font-semibold text-[#251447]">Delete this chat?</h2>
-                <p className="mt-2 text-sm text-gray-600 leading-relaxed wrap-anywhere">
+                <h2 id="delete-chat-title" className="text-xl font-bold tracking-[-0.02em]">Delete this chat?</h2>
+                <p className="mt-2 text-muted leading-relaxed wrap-anywhere">
                     "{chatToDelete?.title}" will be deleted and can't be brought back.
                 </p>
                 <div className="mt-6 flex justify-end gap-3">
-                    <button type="button" onClick={() => confirmRef.current?.close()} className="px-4 py-2.5 text-sm font-medium text-gray-800 border border-gray-300 rounded-lg hover:bg-gray-50 transition chat-focus">
-                        Cancel
+                    <button type="button" onClick={() => confirmRef.current?.close()} className="min-h-11 px-5 font-semibold border border-line-strong rounded cursor-pointer hover:bg-wall chat-focus">
+                        Keep chat
                     </button>
-                    <button type="button" onClick={confirmDelete} className="px-4 py-2.5 text-sm font-medium text-white bg-red-700 hover:bg-red-800 rounded-lg transition chat-focus">
-                        Delete
+                    <button type="button" onClick={confirmDelete} className="min-h-11 px-5 font-semibold text-white bg-alert rounded cursor-pointer hover:brightness-90 chat-focus">
+                        Delete chat
                     </button>
                 </div>
             </dialog>

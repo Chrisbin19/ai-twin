@@ -16,13 +16,13 @@ const unanswered: Question[] = [];
 const answered: Question[] = [];
 
 const focus =
-    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#251447]";
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine";
 
 function ExpertDashboard() {
     const { user } = useAuth();
 
     return (
-        <div className="flex min-h-screen bg-white text-[#251447] font-['Schibsted_Grotesk_Variable',sans-serif]">
+        <div className="flex min-h-screen bg-wall text-ink font-['Schibsted_Grotesk_Variable',sans-serif]">
 
             <Sidebar />
 
@@ -35,28 +35,28 @@ function ExpertDashboard() {
                             <h1 className="text-4xl md:text-[2.75rem] font-bold leading-tight tracking-[-0.03em] wrap-anywhere">
                                 Welcome back, {user?.username}
                             </h1>
-                            <p className="mt-2 text-lg text-[#5a5069]">
+                            <p className="mt-2 text-lg text-muted">
                                 See what visitors are asking your twin.
                             </p>
                         </div>
 
                         <Link
                             to="/expert/upload"
-                            className={`inline-flex items-center min-h-12 px-6 rounded bg-[#251447] text-white font-semibold hover:bg-[#3b2468] ${focus}`}
+                            className={`inline-flex items-center min-h-12 px-6 rounded bg-pine text-white font-semibold hover:bg-pine-deep ${focus}`}
                         >
                             Upload a document
                         </Link>
                     </header>
 
                     {/* Unanswered questions */}
-                    <section className="bg-[#251447] text-white px-5 py-7 sm:px-10 sm:py-9 grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-x-12 gap-y-7">
+                    <section className="bg-pine text-white px-5 py-7 sm:px-10 sm:py-9 grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-x-12 gap-y-7">
                         <div>
                             <h2 className="text-3xl font-bold leading-[1.12] tracking-[-0.025em] text-balance">
                                 {unanswered.length === 0
                                     ? "No unanswered questions"
                                     : `${unanswered.length} ${unanswered.length === 1 ? "question" : "questions"} your documents couldn't answer`}
                             </h2>
-                            <p className="mt-3 max-w-[36ch] leading-relaxed text-[#d8cfee]">
+                            <p className="mt-3 max-w-[36ch] leading-relaxed text-mist">
                                 {unanswered.length === 0
                                     ? "When your documents can't answer a visitor, their question will show here."
                                     : "Upload a public document that covers these, and your twin can answer them next time."}
@@ -64,11 +64,11 @@ function ExpertDashboard() {
                         </div>
 
                         {unanswered.length > 0 && (
-                            <ul className="divide-y divide-[#6a578f]">
+                            <ul className="divide-y divide-pine-line">
                                 {unanswered.map((question) => (
                                     <li key={question.id} className="py-3.5 first:pt-0 last:pb-0 flex items-baseline justify-between gap-5">
                                         <span className="min-w-0 font-semibold wrap-anywhere">{question.text}</span>
-                                        <span className="shrink-0 text-sm text-[#d8cfee]">{question.date}</span>
+                                        <span className="shrink-0 text-sm text-mist">{question.date}</span>
                                     </li>
                                 ))}
                             </ul>
@@ -77,7 +77,7 @@ function ExpertDashboard() {
 
                     {/* Answered questions */}
                     <section>
-                        <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 pb-4 border-b border-[#dcd9e3]">
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 pb-4 border-b border-line">
                             <h2 className="text-2xl font-bold tracking-[-0.02em]">
                                 Recently answered
                             </h2>
@@ -89,18 +89,18 @@ function ExpertDashboard() {
                         </div>
 
                         {answered.length === 0 ? (
-                            <p className="py-5 text-[#5a5069]">
+                            <p className="py-5 text-muted">
                                 No visitor questions yet. They will show here once visitors start chatting.
                             </p>
                         ) : (
-                            <ul className="divide-y divide-[#dcd9e3]">
+                            <ul className="divide-y divide-line">
                                 {answered.map((question) => (
                                     <li key={question.id} className="py-4 grid grid-cols-1 lg:grid-cols-[1.4fr_1fr_5.5rem] gap-x-8 gap-y-1.5">
                                         <span className="font-semibold wrap-anywhere">{question.text}</span>
-                                        <span className="text-[#5a5069] wrap-anywhere">
+                                        <span className="text-muted wrap-anywhere">
                                             {question.source && <>From {question.source}</>}
                                         </span>
-                                        <span className="text-[#5a5069]">{question.date}</span>
+                                        <span className="text-muted">{question.date}</span>
                                     </li>
                                 ))}
                             </ul>
