@@ -16,6 +16,8 @@ CREATE TABLE conversations (
     user_id UUID NOT NULL REFERENCES users(user_id),
     status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE'
         CHECK (status IN ('ACTIVE', 'CLOSED')),
+    conversation_type VARCHAR(20) NOT NULL DEFAULT 'CHATBOT'
+        CHECK (conversation_type IN ('CHATBOT', 'EXPERT');
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
