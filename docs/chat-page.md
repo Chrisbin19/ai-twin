@@ -17,8 +17,7 @@ App.tsx                      route: /chat (login required)
     │       ├── TypingIndicator
     │       ├── EmergencyCard
     │       └── ReplyExtras
-    ├── ChatInput            text box, Ask and Stop
-    └── CommonQuestions      questions to pick from, before the first message
+    └── ChatInput            text box, Ask and Stop
 ```
 
 What happens when a visitor sends a question:
@@ -54,7 +53,6 @@ All paths below are inside `frontend/`.
 | `ChatSidebar.tsx` | Logo, New chat, saved chats and the account menu (`components/account/AccountMenu.tsx`, shared with the dashboards). The open chat looks like a folder tab | The existing `Sidebar` is the expert's menu, so visitors need their own |
 | `ChatHeader.tsx` | "Clinic AI assistant" title and a Home link, plus menu and New chat buttons on phones | Tells visitors they are talking to an AI. Shows a "Sample" tag while replies are fake |
 | `WelcomeScreen.tsx` | The "What would you like to know?" heading | Appears instantly without an LLM call |
-| `CommonQuestions.tsx` | Four clickable questions on the green area. Folds away once a chat starts | Shows visitors what they can ask |
 | `MessageList.tsx` | Shows all messages in order | Also reads each finished reply to screen readers once, not word by word |
 | `MessageBubble.tsx` | Shows one message: the question in the left margin with its answer beside it, or above it on narrow screens. Handles Copy, time, stopped replies and the failed message with Try again | Keeps every message state in one file |
 | `ReplyExtras.tsx` | Under a finished reply: the documents it came from, or an "Ask an expert" button. Shows the "contact the clinic" note when an expert can't be asked | Visitors can check an answer, or get one from a person |

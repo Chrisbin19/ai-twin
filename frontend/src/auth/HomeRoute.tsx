@@ -9,5 +9,7 @@ export default function HomeRoute() {
     if (!user) return <Navigate to="/login" replace />
     if (user.role === "expert") return <Navigate to="/expert/dashboard" replace />
 
+    if (user.role === "admin") return <Navigate to="/admin/users" replace />
+
     return <Dashboard />
 }

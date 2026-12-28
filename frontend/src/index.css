@@ -56,20 +56,6 @@
     }
 }
 
-/* The common questions fold away once a chat starts, which lowers the green area */
-.chat-board {
-    display: grid;
-    grid-template-rows: 1fr;
-    transition: grid-template-rows 420ms cubic-bezier(0.3, 0, 0.1, 1);
-}
-
-.chat-board[inert] { grid-template-rows: 0fr; }
-
-/* No room for them above a phone keyboard */
-@media (max-height: 460px) {
-    .chat-board { display: none; }
-}
-
 /* A highlighter stroke that moves across the text while a reply is on its way */
 .chat-reading {
     padding: 0.1em 0.3em;
