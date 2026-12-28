@@ -70,6 +70,19 @@ def search(question: str, include_private: bool = False, limit: int = 5) -> list
         )
     return matches
 
+def set_visibility(document_id: str, visibility: str) -> None:
+    """Mark every chunk of one document as PUBLIC or PRIVATE. The embeddings stay the same."""
+    found = collection.get(where={"document_id": document_id}, include=["metadatas"])
+    batch_size = client.get_max_batch_size()
+    for start in range(0, len(found["ids"]), batch_size):
+        end = start + batch_size
+        collection.update(
+            ids=found["ids"][start:end],
+            metadatas=[
+                {**details, "visibility": visibility} for details in found["metadatas"][start:end]
+            ],
+        )
+
 
 def delete_document(document_id: str) -> None:
     """Remove every chunk of one document."""

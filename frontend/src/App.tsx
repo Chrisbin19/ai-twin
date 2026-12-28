@@ -14,6 +14,7 @@ import AuthLayout from "./components/auth/AuthLayout";
 import HomeRoute from "./auth/HomeRoute";
 import VisitorQuestions from "./app/expert/questions/page";
 import ManageUsers from "./app/admin/users/page";
+import DocumentsPage from "./app/expert/documents/page";
 
 function App() {
   return (
@@ -42,6 +43,7 @@ function App() {
             <Route path="/expert/dashboard" element={<ExpertDashboard />} />
             <Route path="/expert/upload" element={<UploadPage />} />
             <Route path="/expert/questions" element={<VisitorQuestions />} />
+            <Route path="/expert/documents" element={<DocumentsPage />} />
           </Route>
 
           {/* Admins only. This is their one page. */}
