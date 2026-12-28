@@ -10,26 +10,35 @@ CREATE TABLE users (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
+-- one row per chat, with the AI twin (CHATBOT) or with a real expert (EXPERT)
 CREATE TABLE conversations (
     conversation_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    expert_id UUID NOT NULL REFERENCES users(user_id),
-    user_id UUID NOT NULL REFERENCES users(user_id),
+    user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    expert_id UUID REFERENCES users(user_id), -- empty for CHATBOT, which answers for every expert
+    conversation_type VARCHAR(20) NOT NULL DEFAULT 'CHATBOT'
+        CHECK (conversation_type IN ('CHATBOT', 'EXPERT')),
     status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE'
         CHECK (status IN ('ACTIVE', 'CLOSED')),
-    conversation_type VARCHAR(20) NOT NULL DEFAULT 'CHATBOT'
-        CHECK (conversation_type IN ('CHATBOT', 'EXPERT');
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+    title VARCHAR(80), -- shown in the sidebar; the start of the first question
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CHECK (conversation_type = 'CHATBOT' OR expert_id IS NOT NULL)
 );
 
+CREATE INDEX conversations_user_updated_idx ON conversations (user_id, updated_at DESC);
+
+-- one row per message; message_id always increases, so it gives the order within a chat
 CREATE TABLE messages (
-    message_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    message_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     conversation_id UUID NOT NULL REFERENCES conversations(conversation_id) ON DELETE CASCADE,
-    sender_id UUID NOT NULL REFERENCES users(user_id),
-    receiver_id UUID NOT NULL REFERENCES users(user_id),
+    -- who wrote it: the chat's user_id, the AI twin, or the chat's expert_id
+    role VARCHAR(20) NOT NULL CHECK (role IN ('user', 'assistant', 'expert')),
+    category VARCHAR(20), -- AI replies only, such as 'answered' or 'emergency'
     content TEXT NOT NULL,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE INDEX messages_conversation_idx ON messages (conversation_id, message_id);
 
 CREATE TABLE faq_entries (
     faq_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

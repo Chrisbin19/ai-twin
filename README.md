@@ -4,7 +4,7 @@ AI Twin is a chatbot that answers questions using only the documents uploaded by
 
 If the documents don't contain the answer, the twin is instructed to say so instead of guessing. It is also instructed not to diagnose or give personal medical advice, and to direct emergencies to emergency services.
 
-> **Status:** in development. Document upload, search, answering and the chat page work. Conversations are not saved yet. See [Project status](#project-status).
+> **Status:** in development. Document upload, search, answering, the chat page and saved chats work. See [Project status](#project-status).
 
 ## How it works
 
@@ -81,6 +81,8 @@ docker compose cp schema.sql db:/tmp/schema.sql
 docker compose exec db psql -U your_user -d ai_twin -f /tmp/schema.sql
 ```
 
+If you created the database before chats were saved, run `backend/migrations/001_chat_history.sql` once in the same way instead. It stops without changing anything if the old chat tables contain data.
+
 ### 3. Start the backend
 
 ```
@@ -131,6 +133,9 @@ Run the commands below from `backend/`.
 | `POST` | `/auth/logout` | Anyone | Clear the session cookie |
 | `POST` | `/documents/upload` | Experts | Upload a PDF, DOCX or TXT file, up to 10 MB |
 | `POST` | `/twin/chat` | Logged in | Ask a question. Experts also get answers from `PRIVATE` documents |
+| `GET` | `/twin/conversations` | Logged in | List your latest 30 chats |
+| `GET` | `/twin/conversations/{id}/messages` | Logged in | Get the messages of one of your chats |
+| `DELETE` | `/twin/conversations/{id}` | Logged in | Delete one of your chats |
 | `GET` | `/db-check` | Anyone | Check the database connection |
 
 ## Project structure
@@ -143,8 +148,10 @@ ai-twin/
 │   │   ├── api/                   Routes
 │   │   │   ├── auth.py            Accounts, login and sessions
 │   │   │   ├── chat.py            Chat route
+│   │   │   ├── conversations.py   Saved chat routes
 │   │   │   └── documents.py       Upload route
 │   │   ├── core/                  Shared setup
+│   │   │   ├── conversations.py   Saves and reads chats
 │   │   │   ├── database.py        Database connection
 │   │   │   └── security.py        Passwords and tokens
 │   │   └── rag/                   From document to answer
@@ -153,6 +160,7 @@ ai-twin/
 │   │       ├── embeddings.py      Turns text into vectors
 │   │       ├── vector_store.py    Saves, searches and deletes chunks
 │   │       └── twin_agent.py      The twin's rules and answers
+│   ├── migrations/            SQL to update an existing database
 │   └── scripts/
 │       ├── make_expert.py         Turns a visitor into an expert
 │       ├── check_*.py             Scripts for checking each stage
@@ -195,11 +203,10 @@ From `backend/`:
 
 ## Project status
 
-**Working:** accounts and login, document upload, chunking, embeddings, filtered search, answers with sources, chat API and chat page.
+**Working:** accounts and login, document upload, chunking, embeddings, filtered search, answers with sources, chat API, chat page, follow-up questions and saved chats.
 
 **Not built yet:**
 
-- Saved conversations and memory of earlier messages
 - Showing sources on the chat page
 - Listing and deleting documents through the API
 

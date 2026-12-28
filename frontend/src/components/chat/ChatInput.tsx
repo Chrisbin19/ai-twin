@@ -9,13 +9,14 @@ const MAX_HEIGHT_PX = 144 // five lines and padding
 type Props = {
     inputRef: RefObject<HTMLTextAreaElement | null>
     isReplying: boolean
+    isOpening: boolean // a saved chat is loading
     onSend: (text: string) => void
     onStop: () => void
 }
 
-function ChatInput({ inputRef, isReplying, onSend, onStop }: Props) {
+function ChatInput({ inputRef, isReplying, isOpening, onSend, onStop }: Props) {
     const [text, setText] = useState("")
-    const canSend = text.trim() !== "" && !isReplying
+    const canSend = text.trim() !== "" && !isReplying && !isOpening
 
     // grow with the text, up to five lines
     useLayoutEffect(() => {
