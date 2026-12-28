@@ -6,6 +6,8 @@ from app.api.chat import router as chat_router
 from app.api.conversations import router as conversations_router
 from app.api.documents import router as documents_router
 from app.api.expert_chat_routes import router as expert_chat_router
+from app.api.documents import router as documents_router
+from app.api.document_routes import router as document_router
 
 app=FastAPI()
 
@@ -24,6 +26,8 @@ app.include_router(documents_router)
 app.include_router(chat_router)
 app.include_router(conversations_router)
 app.include_router(expert_chat_router)
+app.include_router(documents_router)
+app.include_router(document_router)
 
 @app.get("/")
 def home():
