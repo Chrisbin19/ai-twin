@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { streamReply } from "../services/chat"
-import type { AssistantMessage, ChatMessage } from "../types/chat"
+import type { AssistantMessage, ChatMessage, HistoryItem } from "../types/chat"
 
 const TIMEOUT_MS = 20_000 // give up after this long without anything new
 const STOPPED = "stopped"
+const HISTORY_SIZE = 6 // the API accepts at most 6 messages of 2000 characters
+const HISTORY_TEXT_LENGTH = 2000
 
 export function useChat() {
     const [messages, setMessages] = useState<ChatMessage[]>([])
@@ -17,7 +19,7 @@ export function useChat() {
     // leaving the page cancels the reply in progress
     useEffect(() => cancel, [cancel])
 
-    const runReply = async (replyId: string, question: string) => {
+    const runReply = async (replyId: string, question: string, history: HistoryItem[]) => {
         const update = (change: (reply: AssistantMessage) => Partial<AssistantMessage>) =>
             setMessages(current =>
                 current.map(message =>
@@ -41,7 +43,7 @@ export function useChat() {
             let hasText = false
             let finished = false
 
-            for await (const event of streamReply(question, controller.signal)) {
+            for await (const event of streamReply(question, history, controller.signal)) {
                 controller.signal.throwIfAborted()
                 restartTimer()
 
@@ -87,7 +89,7 @@ export function useChat() {
             { id: newId(), role: "visitor", text: question, sentAt: new Date() },
             reply,
         ])
-        void runReply(reply.id, question)
+        void runReply(reply.id, question, toHistory(messages))
     }
 
     const retry = (reply: AssistantMessage) => {
@@ -100,7 +102,10 @@ export function useChat() {
                     : message
             )
         )
-        void runReply(reply.id, reply.question)
+        // leave out this reply and the question above it
+        const index = messages.findIndex(message => message.id === reply.id)
+        const earlier = messages.slice(0, Math.max(index - 1, 0))
+        void runReply(reply.id, reply.question, toHistory(earlier))
     }
 
     const reset = () => {
@@ -115,6 +120,17 @@ export function useChat() {
     )
 
     return { messages, isReplying, send, stop: cancel, retry, reset }
+}
+
+/** The last few messages of this chat, without replies that failed or were stopped. */
+function toHistory(messages: ChatMessage[]): HistoryItem[] {
+    return messages
+        .filter(message => message.role === "visitor" || message.status === "done")
+        .slice(-HISTORY_SIZE)
+        .map(message => ({
+            role: message.role === "visitor" ? "user" : "assistant",
+            text: message.text.slice(0, HISTORY_TEXT_LENGTH),
+        }))
 }
 
 let lastId = 0

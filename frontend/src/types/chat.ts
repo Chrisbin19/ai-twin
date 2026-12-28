@@ -26,6 +26,9 @@ export type AssistantMessage = {
 
 export type ChatMessage = VisitorMessage | AssistantMessage
 
+/** An earlier message of the current chat, sent so the API can understand follow-up questions. */
+export type HistoryItem = { role: "user" | "assistant"; text: string }
+
 /** One line of the reply stream, in the order the API sends them. */
 export type ChatEvent =
     | { type: "category"; category: Category }

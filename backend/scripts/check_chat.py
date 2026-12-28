@@ -22,8 +22,13 @@ for name, visibility in files:
     print(f"  - {name} ({visibility})")
 
 print(f"\nAsk a question as {'an expert' if is_expert else 'a visitor'}, or press Enter to quit.")
+history = []
 while question := input("\nYou: ").strip():
-    result = answer(question, include_private=is_expert)
+    result = answer(question, include_private=is_expert, history=history[-6:])
+    history += [
+        {"role": "user", "text": question},
+        {"role": "assistant", "text": result["answer"]},
+    ]
     print("\nTwin:", result["answer"])
     for source in result["sources"]:
         page = f", page {source['page']}" if source["page"] else ""

@@ -1,4 +1,4 @@
-import type { ChatEvent } from "../types/chat"
+import type { ChatEvent, HistoryItem } from "../types/chat"
 import { mockStreamReply } from "./chatMock"
 
 // Mock replies are only possible in development, so a real visitor can never get one.
@@ -8,6 +8,7 @@ export const MOCK_CHAT = import.meta.env.DEV && import.meta.env.VITE_MOCK_CHAT =
 /** Send a question and yield the reply piece by piece. The API sends one JSON object per line. */
 export async function* streamReply(
     question: string,
+    history: HistoryItem[],
     signal: AbortSignal
 ): AsyncGenerator<ChatEvent> {
     if (MOCK_CHAT) {
@@ -19,7 +20,7 @@ export async function* streamReply(
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question }),
+        body: JSON.stringify({ question, history }),
         signal,
     })
     if (!response.ok || !response.body) {
