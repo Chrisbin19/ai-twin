@@ -20,7 +20,7 @@ const visibilityOptions = [
 ]
 
 const focus =
-    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#251447]"
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine"
 
 function formatSize(bytes: number) {
     return bytes < 1024 * 1024
@@ -110,7 +110,7 @@ function UploadPage() {
     }
 
     return (
-        <div className="flex min-h-screen bg-white text-[#251447] font-['Schibsted_Grotesk_Variable',sans-serif]">
+        <div className="flex min-h-screen bg-wall text-ink font-['Schibsted_Grotesk_Variable',sans-serif]">
 
             <Sidebar />
 
@@ -121,7 +121,7 @@ function UploadPage() {
                     <h1 className="text-4xl md:text-[2.75rem] font-bold leading-tight tracking-[-0.03em]">
                         Upload documents
                     </h1>
-                    <p className="mt-2 text-lg text-[#5a5069]">
+                    <p className="mt-2 text-lg text-muted">
                         Your twin answers visitors using your public documents.
                     </p>
 
@@ -146,14 +146,14 @@ function UploadPage() {
                                     if (!isUploading) handleFiles(e.dataTransfer.files)
                                 }}
                                 className={`min-h-64 px-6 py-10 flex flex-col items-center justify-center text-center border-2 border-dashed transition-colors ${isDragging
-                                        ? "border-[#251447] bg-[#dcd3ee]"
-                                        : "border-[#a79fb8] bg-[#eceaf1]"
+                                        ? "border-pine bg-line"
+                                        : "border-line-strong bg-shade"
                                     }`}
                             >
                                 <p className="text-2xl font-bold tracking-[-0.02em]">
                                     {isDragging ? "Drop to add" : "Drag your files here"}
                                 </p>
-                                <p className="mt-2 text-[#5a5069]">
+                                <p className="mt-2 text-muted">
                                     PDF, DOCX or TXT, up to 10 MB each
                                 </p>
 
@@ -161,7 +161,7 @@ function UploadPage() {
                                     type="button"
                                     disabled={isUploading}
                                     onClick={() => fileInputRef.current?.click()}
-                                    className={`mt-6 min-h-11 px-6 rounded border-2 border-[#251447] bg-white font-semibold cursor-pointer hover:bg-[#251447] hover:text-white disabled:opacity-50 disabled:pointer-events-none ${focus}`}
+                                    className={`mt-6 min-h-11 px-6 rounded border-2 border-pine bg-white font-semibold cursor-pointer hover:bg-pine hover:text-white disabled:opacity-50 disabled:pointer-events-none ${focus}`}
                                 >
                                     Choose files
                                 </button>
@@ -179,21 +179,21 @@ function UploadPage() {
                                 />
                             </div>
 
-                            <p className="mt-3 text-sm text-[#5a5069]">
+                            <p className="mt-3 text-sm text-muted">
                                 Remove personal or confidential information before you upload.
                             </p>
 
                             {/* Selected files */}
                             {files.length > 0 && (
-                                <ul className="mt-6 border-t border-[#dcd9e3] divide-y divide-[#dcd9e3]">
+                                <ul className="mt-6 border-t border-line divide-y divide-line">
                                     {files.map(({ id, file, error }) => (
                                         <li key={id} className="py-3 flex items-center justify-between gap-5">
                                             <div className="min-w-0">
                                                 <p className="font-semibold truncate">{file.name}</p>
                                                 {error && uploadingId !== id ? (
-                                                    <p className="text-sm text-[#b3261e]">{error}</p>
+                                                    <p className="text-sm text-alert">{error}</p>
                                                 ) : (
-                                                    <p className="text-sm text-[#5a5069]">
+                                                    <p className="text-sm text-muted">
                                                         {uploadingId === id ? "Uploading..." : formatSize(file.size)}
                                                     </p>
                                                 )}
@@ -221,7 +221,7 @@ function UploadPage() {
                                     Who can use these?
                                 </legend>
 
-                                <div className="mt-4 border-t border-[#dcd9e3] divide-y divide-[#dcd9e3] border-b">
+                                <div className="mt-4 border-t border-line divide-y divide-line border-b">
                                     {visibilityOptions.map((option) => (
                                         <label key={option.value} className="flex items-start gap-3 py-4 cursor-pointer">
                                             <input
@@ -230,11 +230,11 @@ function UploadPage() {
                                                 value={option.value}
                                                 checked={visibility === option.value}
                                                 onChange={(e) => setVisibility(e.target.value)}
-                                                className={`mt-0.5 size-5 shrink-0 accent-[#251447] ${focus}`}
+                                                className={`mt-0.5 size-5 shrink-0 accent-pine ${focus}`}
                                             />
                                             <span>
                                                 <span className="block font-semibold">{option.label}</span>
-                                                <span className="block mt-0.5 text-[#5a5069]">{option.text}</span>
+                                                <span className="block mt-0.5 text-muted">{option.text}</span>
                                             </span>
                                         </label>
                                     ))}
@@ -245,7 +245,7 @@ function UploadPage() {
                                 type="button"
                                 onClick={handleUpload}
                                 disabled={files.length === 0 || isUploading}
-                                className={`mt-6 w-full min-h-12 px-6 rounded bg-[#251447] text-white font-semibold cursor-pointer hover:bg-[#3b2468] disabled:bg-[#dcd9e3] disabled:text-[#5a5069] disabled:cursor-not-allowed ${focus}`}
+                                className={`mt-6 w-full min-h-12 px-6 rounded bg-pine text-white font-semibold cursor-pointer hover:bg-pine-deep disabled:bg-line disabled:text-muted disabled:cursor-not-allowed ${focus}`}
                             >
                                 {isUploading
                                     ? "Uploading..."

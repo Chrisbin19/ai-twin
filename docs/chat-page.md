@@ -15,8 +15,10 @@ App.tsx                      route: /chat (login required)
     ├── MessageList          shown after the first message
     │   └── MessageBubble    one message
     │       ├── TypingIndicator
-    │       └── EmergencyCard
-    └── ChatInput            text box, Send and Stop
+    │       ├── EmergencyCard
+    │       └── ReplyExtras
+    ├── ChatInput            text box, Ask and Stop
+    └── CommonQuestions      questions to pick from, before the first message
 ```
 
 What happens when a visitor sends a question:
@@ -34,7 +36,7 @@ All paths below are inside `frontend/`.
 | File | Change | Reason |
 |---|---|---|
 | `src/App.tsx` | Added the `/chat` route inside `ProtectedRoute` | Opens the page, and sends logged-out visitors to login |
-| `src/index.css` | Added animations, keyboard focus outlines, and show-on-hover for Copy and time | These are awkward to write as Tailwind classes. Movement is turned off for people who set "reduce motion" |
+| `src/index.css` | Added the app's colours, animations, keyboard focus outlines, and show-on-hover for Copy, time and Delete | The chat page and dashboards share one set of colours, changed in one place. Movement is turned off for people who set "reduce motion" |
 | `index.html` | Added `interactive-widget=resizes-content` to the viewport setting | Helps keep the text box above the phone keyboard in browsers that support it |
 
 ## Files I added
@@ -49,14 +51,16 @@ All paths below are inside `frontend/`.
 
 | File | What it does | Reason |
 |---|---|---|
-| `ChatSidebar.tsx` | Logo, New chat, username and logout | The existing `Sidebar` is the expert's menu, so visitors need their own |
-| `ChatHeader.tsx` | "Clinic Assistant" title, plus menu and New chat buttons on phones | Tells visitors they are talking to an AI. Shows a "Sample" tag while replies are fake |
-| `WelcomeScreen.tsx` | "How can I help you today?" and four clickable questions | Appears instantly without an LLM call, and shows visitors what they can ask |
+| `ChatSidebar.tsx` | Logo, New chat, saved chats and the account menu (`components/account/AccountMenu.tsx`, shared with the dashboards). The open chat looks like a folder tab | The existing `Sidebar` is the expert's menu, so visitors need their own |
+| `ChatHeader.tsx` | "Clinic AI assistant" title and a Home link, plus menu and New chat buttons on phones | Tells visitors they are talking to an AI. Shows a "Sample" tag while replies are fake |
+| `WelcomeScreen.tsx` | The "What would you like to know?" heading | Appears instantly without an LLM call |
+| `CommonQuestions.tsx` | Four clickable questions on the green area. Folds away once a chat starts | Shows visitors what they can ask |
 | `MessageList.tsx` | Shows all messages in order | Also reads each finished reply to screen readers once, not word by word |
-| `MessageBubble.tsx` | Shows one message: visitor on the right, assistant on the left. Handles Copy, time, "Stopped", the "contact the clinic" note and the failed message with Retry | Keeps every message state in one file |
+| `MessageBubble.tsx` | Shows one message: the question in the left margin with its answer beside it, or above it on narrow screens. Handles Copy, time, stopped replies and the failed message with Try again | Keeps every message state in one file |
+| `ReplyExtras.tsx` | Under a finished reply: the documents it came from, or an "Ask an expert" button. Shows the "contact the clinic" note when an expert can't be asked | Visitors can check an answer, or get one from a person |
 | `EmergencyCard.tsx` | Red card with buttons to call 112 and 108 | The heading and numbers are fixed in code, so they never depend on what the LLM writes |
-| `TypingIndicator.tsx` | Three moving dots, then "Still working on it..." after 5 seconds | Shows that the page hasn't frozen |
-| `ChatInput.tsx` | Text box that grows to five lines. Enter sends, Shift+Enter adds a line, and Send becomes Stop during a reply. Limit of 1,000 characters | Also stops Enter from sending while someone is choosing a word on a Malayalam or Hindi keyboard |
+| `TypingIndicator.tsx` | "Looking this up" with a moving highlighter, and a longer message after 5 seconds | Shows that the page hasn't frozen |
+| `ChatInput.tsx` | Text box that grows to five lines. Enter sends, Shift+Enter adds a line, and Ask becomes Stop during a reply. Limit of 1,000 characters | Also stops Enter from sending while someone is choosing a word on a Malayalam or Hindi keyboard |
 | `icons.tsx` | All the icons, drawn as SVG | One matching style without installing an icon package |
 
 ### Logic
@@ -91,7 +95,7 @@ The sample replies choose a category by matching keywords. That is only for the 
 | `Recommend a laptop` | Polite decline |
 | `/slow` | Long wait, then a reply |
 | `/hang` | Fails after 20 seconds |
-| `/fail` | Fails, then works when you click Retry |
+| `/fail` | Fails, then works when you click Try again |
 
 ## What was tested
 

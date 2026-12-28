@@ -11,16 +11,11 @@ function TypingIndicator() {
     }, [])
 
     return (
-        <div role="status" className="flex items-center gap-3 h-6">
-            <span className="flex gap-1.5" aria-hidden="true">
-                <span className="chat-dot" />
-                <span className="chat-dot" />
-                <span className="chat-dot" />
+        <p role="status">
+            <span className="chat-reading">
+                {isSlow ? "Still looking, this is taking longer than usual" : "Looking this up"}
             </span>
-            <span className={isSlow ? "text-sm text-gray-500" : "sr-only"}>
-                {isSlow ? "Still working on it..." : "Writing a reply"}
-            </span>
-        </div>
+        </p>
     )
 }
 

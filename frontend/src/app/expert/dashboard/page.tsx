@@ -7,7 +7,7 @@ import type { ExpertChatSummary } from "../../../types/expertChat";
 import Sidebar from "../sidebar/page";
 
 const focus =
-    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#251447]";
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
 
@@ -21,7 +21,7 @@ function ExpertDashboard() {
     const answered = chats.filter((chat) => !isWaiting(chat));
 
     return (
-        <div className="flex min-h-screen bg-white text-[#251447] font-['Schibsted_Grotesk_Variable',sans-serif]">
+        <div className="flex min-h-screen bg-wall text-ink font-['Schibsted_Grotesk_Variable',sans-serif]">
 
             <Sidebar />
 
@@ -34,21 +34,21 @@ function ExpertDashboard() {
                             <h1 className="text-4xl md:text-[2.75rem] font-bold leading-tight tracking-[-0.03em] wrap-anywhere">
                                 Welcome back, {user?.username}
                             </h1>
-                            <p className="mt-2 text-lg text-[#5a5069]">
+                            <p className="mt-2 text-lg text-muted">
                                 See what visitors are asking your twin.
                             </p>
                         </div>
 
                         <Link
                             to="/expert/upload"
-                            className={`inline-flex items-center min-h-12 px-6 rounded bg-[#251447] text-white font-semibold hover:bg-[#3b2468] ${focus}`}
+                            className={`inline-flex items-center min-h-12 px-6 rounded bg-pine text-white font-semibold hover:bg-pine-deep ${focus}`}
                         >
                             Upload a document
                         </Link>
                     </header>
 
                     {/* Questions waiting for a reply */}
-                    <section className="bg-[#251447] text-white px-5 py-7 sm:px-10 sm:py-9 grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-x-12 gap-y-7">
+                    <section className="bg-pine text-white px-5 py-7 sm:px-10 sm:py-9 grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-x-12 gap-y-7">
                         <div>
                             <h2 className="text-3xl font-bold leading-[1.12] tracking-[-0.025em] text-balance">
                                 {status === "loading" && "Loading questions..."}
@@ -57,7 +57,7 @@ function ExpertDashboard() {
                                     ? "No questions waiting"
                                     : `${waiting.length} ${waiting.length === 1 ? "question" : "questions"} waiting for you`)}
                             </h2>
-                            <p className="mt-3 max-w-[36ch] leading-relaxed text-[#d8cfee]">
+                            <p className="mt-3 max-w-[36ch] leading-relaxed text-mist">
                                 {waiting.length === 0
                                     ? "When the documents can't answer a visitor, they can send their question to you."
                                     : "The documents couldn't answer these, so visitors are asking you."}
@@ -65,16 +65,16 @@ function ExpertDashboard() {
                         </div>
 
                         {waiting.length > 0 && (
-                            <ul className="divide-y divide-[#6a578f]">
+                            <ul className="divide-y divide-pine-line">
                                 {waiting.slice(0, 5).map((chat) => (
                                     <li key={chat.conversation_id} className="py-3.5 first:pt-0 last:pb-0 flex items-baseline justify-between gap-5">
                                         <Link
                                             to={`/expert/questions?chat=${chat.conversation_id}`}
-                                            className="min-w-0 font-semibold wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                                            className="min-w-0 font-semibold wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marker"
                                         >
                                             {chat.title}
                                         </Link>
-                                        <span className="shrink-0 text-sm text-[#d8cfee]">
+                                        <span className="shrink-0 text-sm text-mist">
                                             {dateFormat.format(new Date(chat.updated_at))}
                                         </span>
                                     </li>
@@ -85,7 +85,7 @@ function ExpertDashboard() {
 
                     {/* Answered questions */}
                     <section>
-                        <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 pb-4 border-b border-[#dcd9e3]">
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 pb-4 border-b border-line">
                             <h2 className="text-2xl font-bold tracking-[-0.02em]">
                                 Recent chats
                             </h2>
@@ -97,11 +97,11 @@ function ExpertDashboard() {
                         </div>
 
                         {answered.length === 0 ? (
-                            <p className="py-5 text-[#5a5069]">
+                            <p className="py-5 text-muted">
                                 Chats you have replied to or closed will show here.
                             </p>
                         ) : (
-                            <ul className="divide-y divide-[#dcd9e3]">
+                            <ul className="divide-y divide-line">
                                 {answered.slice(0, 5).map((chat) => (
                                     <li key={chat.conversation_id} className="py-4 grid grid-cols-1 lg:grid-cols-[1.4fr_1fr_5.5rem] gap-x-8 gap-y-1.5">
                                         <Link
@@ -110,10 +110,10 @@ function ExpertDashboard() {
                                         >
                                             {chat.title}
                                         </Link>
-                                        <span className="text-[#5a5069]">
+                                        <span className="text-muted">
                                             {chat.status === "CLOSED" ? "Closed" : "You replied"}
                                         </span>
-                                        <span className="text-[#5a5069]">
+                                        <span className="text-muted">
                                             {dateFormat.format(new Date(chat.updated_at))}
                                         </span>
                                     </li>
