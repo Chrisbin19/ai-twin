@@ -48,8 +48,6 @@ CREATE INDEX messages_conversation_idx ON messages (conversation_id, message_id)
 ALTER TABLE conversations
     ADD COLUMN forwarded_from BIGINT UNIQUE REFERENCES messages(message_id) ON DELETE SET NULL;
 
-CREATE INDEX messages_conversation_idx ON messages (conversation_id, message_id);
-
 CREATE TABLE faq_entries (
     faq_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     expert_id UUID NOT NULL REFERENCES users(user_id),

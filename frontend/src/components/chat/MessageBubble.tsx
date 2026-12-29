@@ -3,6 +3,7 @@ import { toast } from "sonner"
 import type { AssistantMessage, ChatMessage } from "../../types/chat"
 import EmergencyCard from "./EmergencyCard"
 import ReplyExtras from "./ReplyExtras"
+import ReplyText from "./ReplyText"
 import TypingIndicator from "./TypingIndicator"
 import { CheckIcon, CopyIcon } from "./icons"
 
@@ -36,9 +37,8 @@ function MessageBubble({ message, canRetry, onRetry }: Props) {
             {isEmergency && <EmergencyCard text={text} />}
 
             {showText && (
-                <div className="max-w-[68ch] text-[1.0625rem] leading-[1.65] whitespace-pre-wrap wrap-anywhere">
-                    {text ? text.trimEnd() : <TypingIndicator />}
-                    {status === "streaming" && <span className="chat-cursor" aria-hidden="true" />}
+                <div className="max-w-[68ch] text-[1.0625rem] leading-[1.65] wrap-anywhere">
+                    {text ? <ReplyText text={text} isStreaming={status === "streaming"} /> : <TypingIndicator />}
                 </div>
             )}
 
@@ -69,7 +69,7 @@ function MessageBubble({ message, canRetry, onRetry }: Props) {
 
             {status === "done" && (
                 <div className="chat-reveal flex items-center gap-4 text-sm text-muted">
-                    <CopyButton text={text.trimEnd()} />
+                    <CopyButton text={text.trimEnd().replaceAll("**", "")} />
                     <time>{formatTime(message.sentAt)}</time>
                 </div>
             )}

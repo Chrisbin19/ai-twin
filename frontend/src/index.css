@@ -64,7 +64,10 @@
     animation: chat-reading 1.8s ease-in-out infinite;
 }
 
-.chat-cursor {
+/* The cursor follows the last word, also inside a list */
+.chat-reply.is-streaming > p:last-child::after,
+.chat-reply.is-streaming > :is(ul, ol):last-child > li:last-child::after {
+    content: "";
     display: inline-block;
     width: 0.5em;
     height: 1.05em;
