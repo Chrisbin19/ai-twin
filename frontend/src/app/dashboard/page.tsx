@@ -9,7 +9,9 @@ import Logo from "../../components/brand/Logo";
 const focus =
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine";
 
-// Use questions your uploaded documents can really answer
+const navLink =
+    "inline-flex items-center min-h-11 px-3 rounded-lg whitespace-nowrap transition-colors hover:bg-shade";
+
 const examples = [
     "What should I bring to my first appointment?",
     "How do I prepare for a blood test?",
@@ -50,21 +52,21 @@ function Dashboard() {
             <nav aria-label="Main" className="sticky top-0 z-50 bg-wall border-b border-line">
                 <div className="max-w-6xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between gap-4">
 
-                    <div className="shrink-0 flex items-center gap-6 md:gap-8">
+                    <div className="shrink-0 flex items-center gap-1 md:gap-2">
                         <Link to="/" className={`inline-flex rounded md:mr-3 ${focus}`}>
                             <Logo />
                         </Link>
 
-                        <Link to="/chat" className={`nav-link ${focus}`}>
+                        <Link to="/chat" className={`${navLink} ${focus}`}>
                             <span>Chat</span>
                         </Link>
 
-                        <a href="#how-it-works" className={`nav-link max-md:hidden ${focus}`}>
+                        <a href="#how-it-works" className={`${navLink} max-md:hidden ${focus}`}>
                             <span>How it works</span>
                         </a>
 
                         {user?.role === "expert" && (
-                            <Link to="/expert/upload" className={`nav-link max-md:hidden ${focus}`}>
+                            <Link to="/expert/upload" className={`${navLink} max-md:hidden ${focus}`}>
                                 <span>Upload files</span>
                             </Link>
                         )}
@@ -73,8 +75,8 @@ function Dashboard() {
                     {!loading && (user ? (
                         <AccountMenu place="header" />
                     ) : (
-                        <div className="flex items-center gap-5">
-                            <Link to="/login" className={`nav-link ${focus}`}>
+                        <div className="flex items-center gap-2">
+                            <Link to="/login" className={`${navLink} ${focus}`}>
                                 <span>Log in</span>
                             </Link>
                             <Link to="/register" className={`inline-flex items-center min-h-11 px-5 rounded bg-pine text-white font-semibold whitespace-nowrap hover:bg-pine-deep ${focus}`}>
@@ -146,7 +148,6 @@ function Dashboard() {
                     </form>
                 </div>
 
-                {/* Example: an answer on top of the page it came from */}
                 <figure>
                     <div className="bg-shade px-5 pt-6 sm:px-8 sm:pt-8">
 

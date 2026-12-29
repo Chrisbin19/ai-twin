@@ -13,7 +13,7 @@ const links = [
     { to: "/expert/upload", label: "Upload document" },
     { to: "/expert/documents", label: "Documents" },
     { to: "/expert/questions", label: "Visitor questions" },
-    { to: "/expert/profile", label: "Profile" },
+    { to: "/chat", label: "Chat" },
 ];
 
 function Sidebar() {

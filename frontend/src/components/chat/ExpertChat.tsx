@@ -1,4 +1,3 @@
-// Save as: src/components/chat/ExpertChat.tsx
 import { useLayoutEffect, useRef, useState } from "react"
 import type { FormEvent } from "react"
 import { toast } from "sonner"
@@ -6,8 +5,8 @@ import { useExpertChat } from "../../hooks/useExpertChat"
 
 type Props = {
     chatId: string
-    side: "user" | "expert" // which of the two people is looking at it
-    onChanged: () => void // runs after a message is sent or the chat is closed
+    side: "user" | "expert" 
+    onChanged: () => void 
     onBack: () => void
     backLabel: string
     backClassName?: string
@@ -20,7 +19,6 @@ const timeFormat = new Intl.DateTimeFormat(undefined, {
     day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
 })
 
-/** A chat between a user and an expert. Both sides use it. Give it key={chatId}. */
 function ExpertChat({ chatId, side, onChanged, onBack, backLabel, backClassName = "" }: Props) {
     const { chat, messages, loadFailed, send, close } = useExpertChat(chatId, onChanged)
     const [draft, setDraft] = useState("")
@@ -47,7 +45,6 @@ function ExpertChat({ chatId, side, onChanged, onBack, backLabel, backClassName 
             await send(content)
             setDraft("")
         } catch (error) {
-            // the text stays in the box, so nothing is lost
             toast.error(error instanceof Error ? error.message : "Couldn't send your message")
         } finally {
             setIsSending(false)

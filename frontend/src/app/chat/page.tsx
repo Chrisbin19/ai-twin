@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react"
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom"
 import { toast } from "sonner"
 import "@fontsource-variable/schibsted-grotesk"
+import { useAuth } from "../../auth/AuthContext"
 import ChatHeader from "../../components/chat/ChatHeader"
 import ChatInput from "../../components/chat/ChatInput"
 import ChatSidebar from "../../components/chat/ChatSidebar"
@@ -19,6 +20,7 @@ import { askExpert } from "../../services/expertChats"
 import type { Conversation } from "../../types/chat"
 
 function ChatPage() {
+    const { user } = useAuth()
     const { conversations, loadFailed, refresh, remove } = useConversations()
     const {
         messages, conversationId, isReplying, isOpening,
@@ -111,7 +113,8 @@ function ChatPage() {
             conversations={conversations}
             loadFailed={loadFailed}
             openId={expertChatId ? null : conversationId}
-            expertChats={expertChats}
+            // experts and admins don't need these here: experts have the Visitor questions page
+            expertChats={user?.role === "visitor" ? expertChats : []}
             openExpertId={expertChatId}
             onNewChat={newChat}
             onOpen={openChat}
