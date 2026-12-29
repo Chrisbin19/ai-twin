@@ -13,6 +13,7 @@ const links = [
     { to: "/expert/upload", label: "Upload document" },
     { to: "/expert/documents", label: "Documents" },
     { to: "/expert/questions", label: "Visitor questions" },
+    { to: "/expert/faqs", label: "FAQs" },
     { to: "/chat", label: "Chat" },
 ];
 

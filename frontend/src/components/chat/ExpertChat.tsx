@@ -65,6 +65,9 @@ function ExpertChat({ chatId, side, onChanged, onBack, backLabel, backClassName 
         setIsClosing(true)
         try {
             await close()
+            if (side === "expert" && messages.some(message => message.role === "expert")) {
+                toast.success("Chat closed. If the answer can help others, a draft will appear in FAQs.")
+            }
         } catch {
             toast.error("Couldn't close this chat. Please try again.")
         } finally {

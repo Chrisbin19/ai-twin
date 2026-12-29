@@ -54,8 +54,15 @@ CREATE TABLE faq_entries (
     question TEXT NOT NULL,
     answer TEXT NOT NULL,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    -- drafted by the LLM as PENDING; the AI twin only uses APPROVED ones
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING'
+        CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
+    -- the expert chat it was drafted from, at most one FAQ per chat
+    conversation_id UUID UNIQUE REFERENCES conversations(conversation_id) ON DELETE SET NULL
 );
+
+CREATE INDEX faq_entries_expert_idx ON faq_entries (expert_id, status);
 
 CREATE TABLE documents (
     document_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

@@ -96,6 +96,8 @@ docker compose exec db psql -v ON_ERROR_STOP=1 --single-transaction -U your_user
 
 If you created the database before chats were saved, run `backend/migrations/001_chat_history.sql` once in the same way instead. It stops without changing anything if the old chat tables contain data.
 
+If you created the database before FAQs could be reviewed, run `backend/migrations/002_faq_review.sql` once in the same way.
+
 ### 3. Start the backend
 
 ```
@@ -151,6 +153,11 @@ Run the commands below from `backend/`.
 | `GET` | `/twin/conversations` | Logged in | List your latest 30 chats |
 | `GET` | `/twin/conversations/{id}/messages` | Logged in | Get the messages of one of your chats |
 | `DELETE` | `/twin/conversations/{id}` | Logged in | Delete one of your chats |
+| `GET` | `/faqs` | Experts | List your pending and approved FAQs |
+| `PUT` | `/faqs/{id}` | Experts | Edit an FAQ |
+| `POST` | `/faqs/{id}/approve` | Experts | Approve a draft, so the twin can use it |
+| `POST` | `/faqs/{id}/reject` | Experts | Reject a draft |
+| `DELETE` | `/faqs/{id}` | Experts | Delete an FAQ |
 | `GET` | `/users` | Admins | List every user |
 | `PATCH` | `/users/{id}` | Admins | Make a user a visitor or an expert |
 | `DELETE` | `/users/{id}` | Admins | Remove a user |
@@ -213,6 +220,7 @@ From `backend/`:
 | `uv run python -m scripts.check_embeddings` | That similar sentences score higher |
 | `uv run python -m scripts.check_search` | Search results and access rules, using temporary data |
 | `uv run python -m scripts.check_chat [--expert]` | Full answers from your uploaded documents |
+| `uv run python -m scripts.check_faq` | Which closed chats become FAQ drafts, using sample chats |
 
 ## Troubleshooting
 

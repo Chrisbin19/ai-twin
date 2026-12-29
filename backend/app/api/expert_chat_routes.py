@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from app.api.auth import get_current_user
@@ -15,6 +15,7 @@ from app.core.expert_chats import (
     list_expert_chats,
     send_message,
 )
+from app.core.faqs import draft_faq
 
 router = APIRouter(prefix="/twin/expert-chats", tags=["expert chat"])
 
@@ -72,8 +73,12 @@ def send(conversation_id: UUID, data: MessageIn, user: dict = Depends(get_curren
 
 
 @router.post("/{conversation_id}/close", status_code=204)
-def close(conversation_id: UUID, user: dict = Depends(get_current_user)):
+def close(
+    conversation_id: UUID, background: BackgroundTasks, user: dict = Depends(get_current_user)
+):
     try:
-        close_chat(user["user_id"], conversation_id)
+        just_closed = close_chat(user["user_id"], conversation_id)
     except ChatNotFound:
         raise HTTPException(status_code=404, detail="Chat not found")
+    if just_closed:
+        background.add_task(draft_faq, conversation_id)  # after the reply, so closing isn't slower
