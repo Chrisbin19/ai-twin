@@ -10,8 +10,8 @@ type Props = {
 function MessageList({ messages, canRetry, onRetry }: Props) {
     return (
         <>
-            {/* With enough room, questions go in the left margin with their answers beside them */}
-            <ol className="w-full max-w-5xl mx-auto px-4 sm:px-8 pt-8 pb-16 grid @3xl:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] gap-x-12">
+            {/* Questions on the right, answers on the left, like the expert chat */}
+            <ol className="w-full max-w-3xl mx-auto px-4 sm:px-8 pt-8 pb-16 flex flex-col gap-5">
                 {messages.map(message => (
                     <MessageBubble key={message.id} message={message} canRetry={canRetry} onRetry={onRetry} />
                 ))}

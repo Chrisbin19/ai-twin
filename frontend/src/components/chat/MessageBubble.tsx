@@ -13,15 +13,19 @@ type Props = {
     onRetry: (reply: AssistantMessage) => void
 }
 
+const timeFormat = new Intl.DateTimeFormat(undefined, {
+    day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
+})
+
 function MessageBubble({ message, canRetry, onRetry }: Props) {
     if (message.role === "visitor") {
         return (
-            <li className="chat-row min-w-0">
-                <span className="sr-only">You asked:</span>
-                <p className="@3xl:pt-0.5 text-lg @3xl:text-[1.0625rem] font-bold leading-snug whitespace-pre-wrap wrap-anywhere">
+            <li className="chat-row min-w-0 max-w-[85%] self-end flex flex-col items-end">
+                <p className="px-5 py-3 rounded-2xl rounded-br-sm border border-white/70 bg-[#78b898]/35 text-[1.0625rem] leading-relaxed whitespace-pre-wrap wrap-anywhere">
+                    <span className="sr-only">You asked: </span>
                     {message.text}
                 </p>
-                <Time date={message.sentAt} />
+                <Time date={message.sentAt} className="mt-1" />
             </li>
         )
     }
@@ -31,13 +35,13 @@ function MessageBubble({ message, canRetry, onRetry }: Props) {
     const showText = !isEmergency && (text || status === "waiting")
 
     return (
-        <li className="chat-row min-w-0 pt-1 @3xl:pt-0 pb-7 flex flex-col items-start gap-3">
+        <li className="chat-row w-full min-w-0 flex flex-col items-start gap-2">
             <span className="sr-only">Assistant:</span>
 
             {isEmergency && <EmergencyCard text={text} />}
 
             {showText && (
-                <div className="max-w-[68ch] text-[1.0625rem] leading-[1.65] wrap-anywhere">
+                <div className="max-w-full px-5 sm:px-4 py-2 sm:py-3 rounded-2xl rounded-bl-sm border border-white/85 bg-white/50 shadow-[0_8px_30px_rgb(22_63_55/0.07)] text-[1.0625rem] leading-[1.65] wrap-anywhere">
                     {text ? <ReplyText text={text} isStreaming={status === "streaming"} /> : <TypingIndicator />}
                 </div>
             )}
@@ -68,9 +72,11 @@ function MessageBubble({ message, canRetry, onRetry }: Props) {
             )}
 
             {status === "done" && (
-                <div className="chat-reveal flex items-center gap-4 text-sm text-muted">
-                    <CopyButton text={text.trimEnd().replaceAll("**", "")} />
-                    <time>{formatTime(message.sentAt)}</time>
+                <div className="flex items-center gap-4 text-sm text-muted">
+                    <Time date={message.sentAt} />
+                    <span className="chat-reveal">
+                        <CopyButton text={text.trimEnd().replaceAll("**", "")} />
+                    </span>
                 </div>
             )}
         </li>
@@ -107,12 +113,12 @@ function CopyButton({ text }: { text: string }) {
     )
 }
 
-function Time({ date }: { date: Date }) {
-    return <time className="chat-reveal block mt-1 text-sm text-muted">{formatTime(date)}</time>
-}
-
-function formatTime(date: Date) {
-    return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+function Time({ date, className = "" }: { date: Date; className?: string }) {
+    return (
+        <time dateTime={date.toISOString()} className={`block text-xs text-muted ${className}`}>
+            {timeFormat.format(date)}
+        </time>
+    )
 }
 
 export default MessageBubble

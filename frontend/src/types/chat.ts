@@ -1,4 +1,3 @@
-// Save as: src/types/chat.ts
 export type Category =
     | "answered"
     | "greeting"
@@ -15,25 +14,23 @@ export type VisitorMessage = {
     sentAt: Date
 }
 
-/** A document, and its page if it has pages, that an answer came from. */
 export type Source = { name: string; page: number | null }
 
 export type AssistantMessage = {
     id: string
     role: "assistant"
-    question: string // kept so a failed reply can be retried
+    question: string 
     text: string
     status: ReplyStatus
     category: Category | null
     sources: Source[]
-    messageId: number | null // its id in the database; null until saved
-    expertChatId: string | null // set once the question was sent to an expert
+    messageId: number | null 
+    expertChatId: string | null 
     sentAt: Date
 }
 
 export type ChatMessage = VisitorMessage | AssistantMessage
 
-/** An earlier message of the current chat, sent so the API can understand follow-up questions. */
 export type HistoryItem = { role: "user" | "assistant"; text: string }
 
 /** A saved chat, as listed in the sidebar. */

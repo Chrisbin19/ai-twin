@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react"
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom"
 import { toast } from "sonner"
 import "@fontsource-variable/schibsted-grotesk"
-import { useAuth } from "../../auth/AuthContext"
 import ChatHeader from "../../components/chat/ChatHeader"
 import ChatInput from "../../components/chat/ChatInput"
 import ChatSidebar from "../../components/chat/ChatSidebar"
@@ -19,8 +18,16 @@ import { useStickToBottom } from "../../hooks/useStickToBottom"
 import { askExpert } from "../../services/expertChats"
 import type { Conversation } from "../../types/chat"
 
+// Soft colour behind the see-through message bubbles
+const glassBackground = {
+    backgroundImage: [
+        "radial-gradient(45rem 38rem at 90% 5%, #c9e6d5, transparent)",
+        "radial-gradient(42rem 38rem at 15% 55%, #d3e6e3, transparent)",
+        "radial-gradient(40rem 26rem at 65% 90%, #e2efd6, transparent)",
+    ].join(", "),
+}
+
 function ChatPage() {
-    const { user } = useAuth()
     const { conversations, loadFailed, refresh, remove } = useConversations()
     const {
         messages, conversationId, isReplying, isOpening,
@@ -113,8 +120,7 @@ function ChatPage() {
             conversations={conversations}
             loadFailed={loadFailed}
             openId={expertChatId ? null : conversationId}
-            // experts and admins don't need these here: experts have the Visitor questions page
-            expertChats={user?.role === "visitor" ? expertChats : []}
+            expertChats={expertChats}
             openExpertId={expertChatId}
             onNewChat={newChat}
             onOpen={openChat}
@@ -126,7 +132,7 @@ function ChatPage() {
     return (
         <div className="chat-page h-dvh flex overflow-hidden bg-wall text-ink font-['Schibsted_Grotesk_Variable',sans-serif]">
 
-            <aside className="hidden lg:block w-64 shrink-0">
+            <aside className="hidden lg:block w-72 shrink-0">
                 {sidebar}
             </aside>
 
@@ -139,12 +145,12 @@ function ChatPage() {
                         onChanged={refreshExpertChats}
                         onBack={leaveExpertChat}
                         backLabel="Back to AI chat"
+                        backClassName="lg:hidden" // small screens have no sidebar to go back with
                     />
                 </main>
             )}
 
-            {/* hidden, not removed, so an AI reply in progress isn't lost */}
-            <main hidden={!!expertChatId} className="@container flex-1 min-w-0 flex flex-col [&[hidden]]:hidden">
+            <main hidden={!!expertChatId} style={glassBackground} className="@container flex-1 min-w-0 flex flex-col [&[hidden]]:hidden">
                 <ChatHeader onOpenMenu={() => menuRef.current?.showModal()} onNewChat={newChat} />
 
                 <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
@@ -159,7 +165,6 @@ function ChatPage() {
                     </div>
                 </div>
 
-                {/* The question box sits on the edge between the pale and the green area */}
                 <div className="relative bg-pine text-white">
                     {!isAtBottom && (
                         <button

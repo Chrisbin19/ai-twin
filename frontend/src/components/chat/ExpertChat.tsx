@@ -19,6 +19,15 @@ const timeFormat = new Intl.DateTimeFormat(undefined, {
     day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
 })
 
+// Same soft background as the AI chat page
+const glassBackground = {
+    backgroundImage: [
+        "radial-gradient(45rem 38rem at 90% 5%, #c9e6d5, transparent)",
+        "radial-gradient(42rem 38rem at 15% 55%, #d3e6e3, transparent)",
+        "radial-gradient(40rem 26rem at 65% 90%, #e2efd6, transparent)",
+    ].join(", "),
+}
+
 function ExpertChat({ chatId, side, onChanged, onBack, backLabel, backClassName = "" }: Props) {
     const { chat, messages, loadFailed, send, close } = useExpertChat(chatId, onChanged)
     const [draft, setDraft] = useState("")
@@ -66,33 +75,71 @@ function ExpertChat({ chatId, side, onChanged, onBack, backLabel, backClassName 
     const otherName = side === "user" ? chat?.expert_name : chat?.user_name
     const isClosed = chat?.status === "CLOSED"
 
-    return (
-        <section aria-label="Expert chat" className="h-full min-h-0 flex flex-col bg-wall text-ink">
+    // Same labels and colours as the chat lists
+    const lastRole = messages.at(-1)?.role
+    const state = isClosed
+        ? { label: "Closed", colours: "bg-[#d3e0ec] text-[#35546d]" }
+        : lastRole === "expert"
+            ? { label: side === "user" ? "Replied" : "You replied", colours: "bg-[#c0dfcc] text-[#1f5a4b]" }
+            : lastRole === "user"
+                ? { label: side === "user" ? "Waiting for reply" : "Waiting for you", colours: "bg-[#fbefc2] text-[#665010]" }
+                : null
 
-            <header className="shrink-0 px-5 md:px-8 py-4 border-b border-line flex items-center justify-between gap-4">
-                <div className="min-w-0">
-                    <button
-                        type="button"
-                        onClick={onBack}
-                        className={`mb-1 text-sm underline underline-offset-4 cursor-pointer ${focus} ${backClassName}`}
+    return (
+        <section aria-label="Expert chat" style={glassBackground} className="h-full min-h-0 flex flex-col bg-wall text-ink">
+
+            <header className="shrink-0 min-h-18 px-4 md:px-8 py-3 border-b border-line bg-white/50 flex items-center gap-3">
+                <button
+                    type="button"
+                    onClick={onBack}
+                    className={`shrink-0 -ml-2 w-11 h-11 inline-flex items-center justify-center rounded-lg cursor-pointer hover:bg-shade ${focus} ${backClassName}`}
+                >
+                    <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        className="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
                     >
-                        {backLabel}
-                    </button>
-                    <h2 className="truncate text-xl font-bold">
+                        <path d="M19 12H5M11 6l-6 6 6 6" />
+                    </svg>
+                    <span className="sr-only">{backLabel}</span>
+                </button>
+
+                <span
+                    aria-hidden="true"
+                    className="max-sm:hidden shrink-0 w-11 h-11 rounded-full bg-[#c3dbca] flex items-center justify-center text-lg font-semibold uppercase"
+                >
+                    {(otherName ?? "E").charAt(0)}
+                </span>
+
+                <div className="min-w-0 flex-1">
+                    <h2 className="truncate text-lg font-bold leading-tight">
                         {otherName ?? "Expert chat"}
                     </h2>
                     {chat && (
                         <p className="text-sm text-muted">
-                            {isClosed ? "Closed" : side === "user" ? "Expert" : "Visitor"}
+                            {side === "user" ? "Expert" : "Visitor"}
+                            {state && <span className="sm:hidden">, {state.label.toLowerCase()}</span>}
                         </p>
                     )}
                 </div>
+
+                {state && (
+                    <span className={`max-sm:hidden shrink-0 rounded-full px-3 py-1 text-sm font-medium ${state.colours}`}>
+                        {state.label}
+                    </span>
+                )}
+
                 {chat && !isClosed && (
                     <button
                         type="button"
                         onClick={() => confirmRef.current?.showModal()}
                         disabled={isClosing}
-                        className={`shrink-0 min-h-11 px-4 rounded border border-line-strong text-sm font-semibold cursor-pointer hover:bg-shade disabled:opacity-60 ${focus}`}
+                        className={`shrink-0 min-h-11 px-3 rounded-lg text-sm font-semibold text-muted cursor-pointer hover:bg-shade hover:text-ink disabled:opacity-60 ${focus}`}
                     >
                         {isClosing ? "Closing..." : "Close chat"}
                     </button>
@@ -115,7 +162,7 @@ function ExpertChat({ chatId, side, onChanged, onBack, backLabel, backClassName 
                         {loadFailed ? "Couldn't open this chat." : "Loading..."}
                     </p>
                 )}
-                <ol className="max-w-3xl mx-auto flex flex-col gap-4">
+                <ol className="max-w-3xl mx-auto flex flex-col gap-5">
                     {messages.map(message => {
                         const isMine = message.role === side
                         return (
@@ -123,8 +170,10 @@ function ExpertChat({ chatId, side, onChanged, onBack, backLabel, backClassName 
                                 key={message.message_id}
                                 className={`max-w-[85%] ${isMine ? "self-end" : "self-start"}`}
                             >
-                                <p className={`px-4 py-3 rounded-lg whitespace-pre-wrap wrap-anywhere leading-relaxed ${
-                                    isMine ? "bg-pine text-white rounded-br-none" : "bg-shade rounded-bl-none"
+                                <p className={`px-5 py-3 rounded-2xl border w-fit text-[1.0625rem] leading-relaxed whitespace-pre-wrap wrap-anywhere ${
+                                    isMine
+                                        ? "ml-auto rounded-br-sm border-white/70 bg-[#78b898]/35"
+                                        : "rounded-bl-sm border-white/85 bg-white/50 shadow-[0_8px_30px_rgb(22_63_55/0.07)]"
                                 }`}>
                                     <span className="sr-only">{isMine ? "You" : otherName}: </span>
                                     {message.content}
@@ -147,7 +196,7 @@ function ExpertChat({ chatId, side, onChanged, onBack, backLabel, backClassName 
             </div>
 
             {isClosed && (
-                <p className="shrink-0 px-5 md:px-8 py-5 border-t border-line bg-shade text-center">
+                <p className="shrink-0 px-5 md:px-8 py-5 border-t border-line bg-white/50 text-center text-muted">
                     {chat.closed_by === side ? "You" : otherName} closed this chat. No more messages can be sent.
                 </p>
             )}

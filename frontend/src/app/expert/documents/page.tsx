@@ -4,7 +4,7 @@ import { Link } from "react-router-dom"
 import { toast } from "sonner"
 import "@fontsource-variable/schibsted-grotesk"
 import ConfirmDialog from "../../../components/admin/ConfirmDialog"
-import VisibilitySwitch from "../../../components/documents/VisibilitySwitch"
+import { TrashIcon } from "../../../components/chat/icons"
 import { changeVisibility, deleteDocument, listDocuments } from "../../../services/documents"
 import type { ExpertDocument, Visibility } from "../../../services/documents"
 import Sidebar from "../sidebar/page"
@@ -13,11 +13,29 @@ const dateFormat = new Intl.DateTimeFormat(undefined, {
     day: "numeric", month: "short", year: "numeric",
 })
 
+type Filter = "ALL" | Visibility
+
+const filters: { value: Filter; label: string }[] = [
+    { value: "ALL", label: "All" },
+    { value: "PUBLIC", label: "Public" },
+    { value: "PRIVATE", label: "Private" },
+]
+
+// "blood tests" also finds "PUB-13_Preparing_for_Blood_Tests.pdf"
+const searchable = (text: string) => text.toLowerCase().replace(/[\s_-]+/g, " ").trim()
+
+const fileType = (name: string) => {
+    const dot = name.lastIndexOf(".")
+    return dot > 0 ? name.slice(dot + 1, dot + 5).toUpperCase() : "FILE"
+}
+
 function DocumentsPage() {
     const [documents, setDocuments] = useState<ExpertDocument[]>([])
     const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading")
     const [busyIds, setBusyIds] = useState<string[]>([]) // being changed or deleted right now
     const [toDelete, setToDelete] = useState<ExpertDocument | null>(null)
+    const [search, setSearch] = useState("")
+    const [filter, setFilter] = useState<Filter>("ALL")
     const uploadRef = useRef<HTMLAnchorElement>(null)
 
     useEffect(() => {
@@ -71,6 +89,16 @@ function DocumentsPage() {
     }
 
     const publicCount = documents.filter(item => item.visibility === "PUBLIC").length
+    const counts: Record<Filter, number> = {
+        ALL: documents.length,
+        PUBLIC: publicCount,
+        PRIVATE: documents.length - publicCount,
+    }
+
+    const query = searchable(search)
+    const shown = documents.filter(item =>
+        (filter === "ALL" || item.visibility === filter) && searchable(item.name).includes(query)
+    )
 
     return (
         <div className="flex min-h-screen bg-wall text-ink font-['Schibsted_Grotesk_Variable',sans-serif]">
@@ -80,7 +108,7 @@ function DocumentsPage() {
             <main className="flex-1 min-w-0 px-5 md:px-10 xl:px-14 pt-10 md:pt-12 pb-24">
                 <div className="max-w-5xl">
 
-                    <header className="flex flex-wrap items-end justify-between gap-5">
+                    <header className="flex flex-wrap items-center justify-between gap-5">
                         <div>
                             <h1 className="text-4xl md:text-[2.75rem] font-bold leading-tight tracking-[-0.03em]">
                                 Documents
@@ -94,13 +122,13 @@ function DocumentsPage() {
                         <Link
                             ref={uploadRef}
                             to="/expert/upload"
-                            className="inline-flex items-center min-h-12 px-6 rounded bg-pine text-white font-semibold hover:bg-pine-deep chat-focus"
+                            className="inline-flex items-center min-h-11 px-5 rounded-md bg-[#cbe3d4] text-ink font-semibold hover:bg-[#bbd8c6] chat-focus"
                         >
                             Upload a document
                         </Link>
                     </header>
 
-                    <div className="mt-10 border-t border-line-strong">
+                    <div className="mt-8">
                         {status === "loading" && <p className="py-6 text-muted">Loading documents...</p>}
                         {status === "failed" && (
                             <p role="alert" className="py-6 font-semibold text-alert">
@@ -115,40 +143,130 @@ function DocumentsPage() {
 
                         {documents.length > 0 && (
                             <>
-                                <ul aria-label="Documents" className="divide-y divide-line border-b border-line">
-                                    {documents.map(document => {
-                                        const isBusy = busyIds.includes(document.document_id)
-                                        return (
-                                            <li
-                                                key={document.document_id}
-                                                aria-busy={isBusy}
-                                                className="py-4 grid grid-cols-[1fr_auto] lg:grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-8 gap-y-3"
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <div className="relative w-full sm:w-80">
+                                        <svg
+                                            aria-hidden="true"
+                                            viewBox="0 0 24 24"
+                                            className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-muted pointer-events-none"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="1.8"
+                                            strokeLinecap="round"
+                                        >
+                                            <circle cx="11" cy="11" r="6.5" />
+                                            <path d="M16 16l4.5 4.5" />
+                                        </svg>
+                                        <input
+                                            type="search"
+                                            value={search}
+                                            onChange={event => setSearch(event.target.value)}
+                                            aria-label="Search documents"
+                                            placeholder="Search documents"
+                                            className="w-full min-h-11 pl-11 pr-3 rounded-lg border border-line bg-[#fbfdfb] placeholder:text-muted chat-focus"
+                                        />
+                                    </div>
+
+                                    <div role="group" aria-label="Filter documents" className="flex gap-1">
+                                        {filters.map(({ value, label }) => (
+                                            <button
+                                                key={value}
+                                                type="button"
+                                                aria-pressed={filter === value}
+                                                onClick={() => setFilter(value)}
+                                                className={`min-h-10 px-3.5 rounded-full cursor-pointer transition-colors chat-focus ${
+                                                    filter === value
+                                                        ? "bg-[#cbe3d4] font-semibold"
+                                                        : "text-muted hover:bg-shade"
+                                                }`}
                                             >
-                                                <div className="min-w-0 max-lg:col-span-2">
-                                                    <p className="font-semibold wrap-anywhere">{document.name}</p>
-                                                    <p className="text-[0.9375rem] text-muted">
-                                                        Added {dateFormat.format(new Date(document.created_at))}
-                                                    </p>
-                                                </div>
-                                                <VisibilitySwitch
-                                                    documentName={document.name}
-                                                    visibility={document.visibility}
-                                                    disabled={isBusy}
-                                                    onChange={visibility => void handleVisibility(document, visibility)}
-                                                />
-                                                <button
-                                                    type="button"
-                                                    disabled={isBusy}
-                                                    onClick={() => setToDelete(document)}
-                                                    aria-label={`Delete ${document.name}`}
-                                                    className="justify-self-end min-h-11 px-1 rounded-sm underline underline-offset-4 decoration-line-strong cursor-pointer hover:text-alert hover:decoration-alert disabled:opacity-50 disabled:cursor-wait chat-focus"
+                                                {label} {counts[value]}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <p role="status" className="sr-only">
+                                    {shown.length} of {documents.length} documents shown
+                                </p>
+
+                                {shown.length === 0 ? (
+                                    <div className="mt-4 px-5 py-8 rounded-xl border border-line bg-[#fbfdfb] text-center">
+                                        <p className="text-muted">No documents match your search.</p>
+                                        <button
+                                            type="button"
+                                            onClick={() => { setSearch(""); setFilter("ALL") }}
+                                            className="mt-2 min-h-11 px-2 font-semibold underline underline-offset-4 cursor-pointer chat-focus"
+                                        >
+                                            Show all documents
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <ul aria-label="Documents" className="mt-4 divide-y divide-line rounded-xl border border-line bg-[#fbfdfb]">
+                                        {shown.map(document => {
+                                            const isBusy = busyIds.includes(document.document_id)
+                                            const isPublic = document.visibility === "PUBLIC"
+                                            return (
+                                                <li
+                                                    key={document.document_id}
+                                                    aria-busy={isBusy}
+                                                    className="px-4 sm:px-5 py-3 flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-1"
                                                 >
-                                                    Delete
-                                                </button>
-                                            </li>
-                                        )
-                                    })}
-                                </ul>
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className="w-12 shrink-0 py-1 rounded-md bg-[#dae6f0] text-[#35546d] text-xs font-semibold text-center"
+                                                    >
+                                                        {fileType(document.name)}
+                                                    </span>
+
+                                                    <div className="min-w-0 flex-1 max-sm:basis-[calc(100%-4rem)]">
+                                                        <p className="font-semibold leading-snug wrap-anywhere">{document.name}</p>
+                                                        <p className="text-sm text-muted">
+                                                            Added {dateFormat.format(new Date(document.created_at))}
+                                                        </p>
+                                                    </div>
+
+                                                    <button
+                                                        type="button"
+                                                        role="switch"
+                                                        aria-checked={isPublic}
+                                                        aria-label={`Public: ${document.name}`}
+                                                        disabled={isBusy}
+                                                        onClick={() => void handleVisibility(document, isPublic ? "PRIVATE" : "PUBLIC")}
+                                                        className="max-sm:ml-14 min-h-11 px-2 flex items-center gap-2.5 rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-wait chat-focus"
+                                                    >
+                                                        <span
+                                                            className={`w-9 h-5 p-0.5 rounded-full transition-colors motion-reduce:transition-none ${
+                                                                isPublic ? "bg-[#5a9a85]" : "bg-[#82938b]"
+                                                            }`}
+                                                        >
+                                                            <span
+                                                                className={`block w-4 h-4 rounded-full bg-white transition-transform motion-reduce:transition-none ${
+                                                                    isPublic ? "translate-x-4" : ""
+                                                                }`}
+                                                            />
+                                                        </span>
+                                                        <span className={`w-14 text-left text-[0.9375rem] ${isPublic ? "" : "text-muted"}`}>
+                                                            {isPublic ? "Public" : "Private"}
+                                                        </span>
+                                                    </button>
+
+                                                    <button
+                                                        type="button"
+                                                        disabled={isBusy}
+                                                        onClick={() => setToDelete(document)}
+                                                        aria-label={`Delete ${document.name}`}
+                                                        title="Delete"
+                                                        className="max-sm:ml-auto w-11 h-11 shrink-0 rounded-lg flex items-center justify-center text-muted cursor-pointer hover:bg-shade hover:text-alert disabled:opacity-50 disabled:cursor-wait chat-focus"
+                                                    >
+                                                        <TrashIcon className="w-5 h-5" />
+                                                    </button>
+                                                </li>
+                                            )
+                                        })}
+                                    </ul>
+                                )}
+
                                 <p className="mt-4 text-sm text-muted">
                                     Private documents are never used to answer visitors.
                                 </p>
