@@ -191,8 +191,8 @@ def send_message(person_id: UUID, conversation_id: UUID, content: str) -> dict:
     return dict(message)
 
 
-def close_chat(person_id: UUID, conversation_id: UUID) -> None:
-    """Close the chat for good. Closing it again changes nothing."""
+def close_chat(person_id: UUID, conversation_id: UUID) -> bool:
+    """Close the chat for good. Returns False if it was already closed, which changes nothing."""
     query = text("""
         UPDATE conversations
         SET status = 'CLOSED', closed_by = :me,
@@ -201,8 +201,10 @@ def close_chat(person_id: UUID, conversation_id: UUID) -> None:
     """)
     with engine.begin() as connection:
         chat = _lock_chat(connection, person_id, conversation_id)
-        if chat["status"] == "ACTIVE":
-            connection.execute(query, {"conversation_id": conversation_id, "me": person_id})
+        if chat["status"] != "ACTIVE":
+            return False
+        connection.execute(query, {"conversation_id": conversation_id, "me": person_id})
+    return True
 
 
 def _lock_chat(connection, person_id: UUID, conversation_id: UUID) -> dict:

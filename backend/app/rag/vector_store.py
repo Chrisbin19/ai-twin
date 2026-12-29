@@ -89,6 +89,30 @@ def delete_document(document_id: str) -> None:
     collection.delete(where={"document_id": document_id})
 
 
+def save_faq(faq_id: str, expert_id: str, question: str, answer: str) -> None:
+    """Store an approved FAQ as one entry, or replace it. search() finds it like a PUBLIC chunk."""
+    content = f"Question: {question}\nAnswer: {answer}"
+    collection.upsert(
+        ids=[f"faq:{faq_id}"],
+        documents=[content],
+        embeddings=embed_texts([content]),
+        metadatas=[
+            {
+                "faq_id": faq_id,
+                "expert_id": expert_id,
+                "name": "Expert FAQ",
+                "visibility": "PUBLIC",
+                "page": 0,
+            }
+        ],
+    )
+
+
+def delete_faq(faq_id: str) -> None:
+    """Remove one FAQ. Does nothing if it was never approved."""
+    collection.delete(ids=[f"faq:{faq_id}"])
+
+
 def delete_expert_documents(expert_id: str) -> None:
-    """Remove every chunk of every document this expert uploaded."""
+    """Remove every chunk of every document this expert uploaded, and their approved FAQs."""
     collection.delete(where={"expert_id": expert_id})
