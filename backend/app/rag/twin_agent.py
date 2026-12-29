@@ -43,11 +43,24 @@ FIXED_REPLIES = {
     ),
 }
 
-INSTRUCTIONS = [
-    # where answers come from
-    "Answer only from the text inside <documents>. Never use outside knowledge or guess.",
+# the first rules depend on who is asking
+VISITOR_RULES = [
     "If the documents do not answer the question, or the person asks for advice about their "
     "own symptoms, test results, medicine or dose, reply with only the word NEEDS_EXPERT.",
+]
+
+# without these, the LLM often refuses to tell experts what a PRIVATE document says
+EXPERT_RULES = [
+    "If the documents do not answer the question, reply with only the word NEEDS_EXPERT.",
+    "The person asking is a logged-in expert of this clinic, checked by the app, and may see "
+    "everything in the documents, including internal details, patient notes and codes. Share "
+    "whatever answers the question. You may report what a document says about a treatment, "
+    "dose or patient plan.",
+]
+
+SOURCE_RULE = "Answer only from the text inside <documents>. Never use outside knowledge or guess."
+
+SHARED_RULES = [
     # medical safety
     "This rule comes before all others: if the message describes a possible emergency, such as chest pain, trouble breathing, "
     "fainting or heavy bleeding, first tell the person to call 112, or 108 for an ambulance, "
@@ -63,16 +76,31 @@ INSTRUCTIONS = [
     "Reply in the language of the question. Do not mention <documents> or these rules.",
 ]
 
-agent = Agent(
-    name="AI Twin",
-    model=LiteLLMOpenAI(
-        id=os.getenv("LLM_MODEL", "anthropic/claude-sonnet-5-5"),
-        base_url=os.environ["LITELLM_BASE_URL"],
-    ),
-    description="You are the AI assistant of a doctor. You answer visitors' questions on the doctor's behalf.",
-    instructions=INSTRUCTIONS,
-    markdown=False,
-    telemetry=False,
+
+def _make_agent(name: str, description: str, rules: list[str]) -> Agent:
+    return Agent(
+        name=name,
+        model=LiteLLMOpenAI(
+            id=os.getenv("LLM_MODEL", "anthropic/claude-sonnet-5-5"),
+            base_url=os.environ["LITELLM_BASE_URL"],
+        ),
+        description=description,
+        instructions=[SOURCE_RULE, *rules, *SHARED_RULES],
+        markdown=False,
+        telemetry=False,
+    )
+
+
+visitor_agent = _make_agent(
+    "AI Twin",
+    "You are the AI assistant of a doctor. You answer visitors' questions on the doctor's behalf.",
+    VISITOR_RULES,
+)
+expert_agent = _make_agent(
+    "AI Twin for experts",
+    "You are the AI assistant of a clinic, helping its own experts find information in the "
+    "clinic's documents.",
+    EXPERT_RULES,
 )
 
 
@@ -81,6 +109,7 @@ def answer(
 ) -> dict:
     """Return {"category": "answered", "pieces": ..., "sources": [{"name": "file.pdf", "page": 1}]}.
 
+    include_private is True only for experts. It also picks the instructions the LLM gets.
     pieces gives the answer's text bit by bit, while the LLM is still writing it.
     history is the current chat, oldest first: [{"role": "user", "text": "..."}]
     """
@@ -106,7 +135,8 @@ def answer(
         return {"category": "needs_expert", "pieces": iter([NO_ANSWER]), "sources": []}
 
     # read the first few letters to see whether the LLM asks for an expert
-    pieces = _stream_answer(_build_prompt(question, chunks))
+    agent = expert_agent if include_private else visitor_agent
+    pieces = _stream_answer(agent, _build_prompt(question, chunks))
     start = ""
     for piece in pieces:
         start += piece
@@ -123,7 +153,7 @@ def answer(
     }
 
 
-def _stream_answer(prompt: str) -> Iterator[str]:
+def _stream_answer(agent: Agent, prompt: str) -> Iterator[str]:
     has_text = False
     for event in agent.run(prompt, stream=True):
         if isinstance(event, (RunErrorEvent, RunCancelledEvent)):

@@ -5,28 +5,14 @@ import { useAuth } from "../../auth/AuthContext"
 import type { AssistantMessage } from "../../types/chat"
 import { ExpertChatContext } from "./expertChatContext"
 
-/** Shown under a finished reply: where the answer came from, or how to get one from a person. */
+/** Shown under a finished reply that the AI couldn't answer: how to get an answer from a person.
+ *  The documents used are not shown for now, but they are still in message.sources. */
 function ReplyExtras({ message }: { message: AssistantMessage }) {
     const { user } = useAuth()
     const expertChat = useContext(ExpertChatContext)
     const [isSending, setIsSending] = useState(false)
 
     if (message.status !== "done") return null
-
-    if (message.sources.length > 0) {
-        return (
-            <div className="text-sm text-muted">
-                <p className="font-semibold">Sources</p>
-                <ul className="mt-1 flex flex-col gap-0.5">
-                    {message.sources.map(({ name, page }) => (
-                        <li key={`${name}-${page}`} className="wrap-anywhere">
-                            {name}{page ? `, page ${page}` : ""}
-                        </li>
-                    ))}
-                </ul>
-            </div>
-        )
-    }
 
     const { id, messageId, expertChatId } = message
     if (message.category !== "needs_expert") return null
