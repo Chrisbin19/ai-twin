@@ -35,8 +35,6 @@ function VisitorQuestions() {
     const [params, setParams] = useSearchParams()
     const openId = params.get("chat") // kept in the address, so a refresh keeps the chat open
 
-    // On larger screens the list takes the sidebar's place until "Back to menu" is pressed.
-    // Every navigation gets a new key, so clicking any link brings the list back.
     const { key: pageKey } = useLocation()
     const [menuKey, setMenuKey] = useState<string | null>(null)
     const showMenu = menuKey === pageKey
@@ -45,8 +43,6 @@ function VisitorQuestions() {
     const sorted = order.flatMap(state => chats.filter(chat => getState(chat) === state))
     const firstId = sorted[0]?.conversation_id
 
-    // On larger screens, open the last chat (or the first one) so the page is never empty.
-    // Phones start on the list.
     const lastOpenId = useRef<string | null>(null)
     useEffect(() => {
         if (openId) {
@@ -119,17 +115,17 @@ function VisitorQuestions() {
                                         className={`w-full rounded-lg px-3 py-3 text-left cursor-pointer ${focus} ${selected ? "bg-[#c6dacb]" : "hover:bg-[#c6dacb]/50"
                                             }`}
                                     >
-                                        <span className="block font-semibold leading-snug line-clamp-2 wrap-anywhere">
+                                        <span className="block font-semibold leading-snug line-clamp-2 wrap-anywhere text-[14px]">
                                             {chat.title}
                                         </span>
                                         <span className="mt-1.5 flex items-center justify-between gap-3 text-sm">
-                                            <span className="min-w-0 flex text-muted">
+                                            <span className="min-w-0 flex text-muted text-[12px]">
                                                 <span className="truncate">{chat.user_name}</span>
                                                 <span className="shrink-0">
                                                     , {dateFormat.format(new Date(chat.updated_at))}
                                                 </span>
                                             </span>
-                                            <span className={`shrink-0 rounded-full px-2.5 py-0.5 font-medium ${colours}`}>
+                                            <span className={`text-[12px] shrink-0 rounded-full px-2.5 py-0.5 font-medium ${colours}`}>
                                                 {label}
                                             </span>
                                         </span>
