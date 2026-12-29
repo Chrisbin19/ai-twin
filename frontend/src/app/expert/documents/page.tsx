@@ -1,4 +1,3 @@
-// Save as: src/app/expert/documents/page.tsx
 import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import { toast } from "sonner"
@@ -12,6 +11,8 @@ import Sidebar from "../sidebar/page"
 const dateFormat = new Intl.DateTimeFormat(undefined, {
     day: "numeric", month: "short", year: "numeric",
 })
+
+const PAGE_SIZE = 10
 
 type Filter = "ALL" | Visibility
 
@@ -29,13 +30,18 @@ const fileType = (name: string) => {
     return dot > 0 ? name.slice(dot + 1, dot + 5).toUpperCase() : "FILE"
 }
 
+const pageButton =
+    "min-h-10 px-4 rounded-lg border border-line bg-[#fbfdfb] text-[0.9375rem] font-medium cursor-pointer hover:bg-shade disabled:opacity-50 disabled:cursor-default disabled:hover:bg-[#fbfdfb] chat-focus"
+
 function DocumentsPage() {
     const [documents, setDocuments] = useState<ExpertDocument[]>([])
     const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading")
-    const [busyIds, setBusyIds] = useState<string[]>([]) // being changed or deleted right now
+    const [busyIds, setBusyIds] = useState<string[]>([]) 
     const [toDelete, setToDelete] = useState<ExpertDocument | null>(null)
     const [search, setSearch] = useState("")
     const [filter, setFilter] = useState<Filter>("ALL")
+    const [page, setPage] = useState(1)
+    const listRef = useRef<HTMLUListElement>(null)
     const uploadRef = useRef<HTMLAnchorElement>(null)
 
     useEffect(() => {
@@ -100,6 +106,18 @@ function DocumentsPage() {
         (filter === "ALL" || item.visibility === filter) && searchable(item.name).includes(query)
     )
 
+    // Deleting or hiding the last document on a page falls back to the page before it
+    const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE))
+    const currentPage = Math.min(page, pageCount)
+    const start = (currentPage - 1) * PAGE_SIZE
+    const onPage = shown.slice(start, start + PAGE_SIZE)
+
+    const goToPage = (next: number) => {
+        setPage(next)
+        listRef.current?.focus({ preventScroll: true })
+        listRef.current?.scrollIntoView({ block: "start" })
+    }
+
     return (
         <div className="flex min-h-screen bg-wall text-ink font-['Schibsted_Grotesk_Variable',sans-serif]">
 
@@ -160,7 +178,7 @@ function DocumentsPage() {
                                         <input
                                             type="search"
                                             value={search}
-                                            onChange={event => setSearch(event.target.value)}
+                                            onChange={event => { setSearch(event.target.value); setPage(1) }}
                                             aria-label="Search documents"
                                             placeholder="Search documents"
                                             className="w-full min-h-11 pl-11 pr-3 rounded-lg border border-line bg-[#fbfdfb] placeholder:text-muted chat-focus"
@@ -173,7 +191,7 @@ function DocumentsPage() {
                                                 key={value}
                                                 type="button"
                                                 aria-pressed={filter === value}
-                                                onClick={() => setFilter(value)}
+                                                onClick={() => { setFilter(value); setPage(1) }}
                                                 className={`min-h-10 px-3.5 rounded-full cursor-pointer transition-colors chat-focus ${
                                                     filter === value
                                                         ? "bg-[#cbe3d4] font-semibold"
@@ -187,7 +205,7 @@ function DocumentsPage() {
                                 </div>
 
                                 <p role="status" className="sr-only">
-                                    {shown.length} of {documents.length} documents shown
+                                    {shown.length} of {documents.length} documents found, page {currentPage} of {pageCount}
                                 </p>
 
                                 {shown.length === 0 ? (
@@ -195,15 +213,15 @@ function DocumentsPage() {
                                         <p className="text-muted">No documents match your search.</p>
                                         <button
                                             type="button"
-                                            onClick={() => { setSearch(""); setFilter("ALL") }}
+                                            onClick={() => { setSearch(""); setFilter("ALL"); setPage(1) }}
                                             className="mt-2 min-h-11 px-2 font-semibold underline underline-offset-4 cursor-pointer chat-focus"
                                         >
                                             Show all documents
                                         </button>
                                     </div>
                                 ) : (
-                                    <ul aria-label="Documents" className="mt-4 divide-y divide-line rounded-xl border border-line bg-[#fbfdfb]">
-                                        {shown.map(document => {
+                                    <ul ref={listRef} tabIndex={-1} aria-label="Documents" className="mt-4 scroll-mt-4 outline-none divide-y divide-line rounded-xl border border-line bg-[#fbfdfb]">
+                                        {onPage.map(document => {
                                             const isBusy = busyIds.includes(document.document_id)
                                             const isPublic = document.visibility === "PUBLIC"
                                             return (
@@ -265,6 +283,35 @@ function DocumentsPage() {
                                             )
                                         })}
                                     </ul>
+                                )}
+
+                                {pageCount > 1 && (
+                                    <nav aria-label="Document pages" className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                                        <p className="text-[0.9375rem] text-muted">
+                                            Showing {start + 1} to {start + onPage.length} of {shown.length}
+                                        </p>
+                                        <div className="flex items-center gap-2">
+                                            <button
+                                                type="button"
+                                                disabled={currentPage === 1}
+                                                onClick={() => goToPage(currentPage - 1)}
+                                                className={pageButton}
+                                            >
+                                                Previous
+                                            </button>
+                                            <span className="px-2 text-[0.9375rem] whitespace-nowrap">
+                                                Page {currentPage} of {pageCount}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                disabled={currentPage === pageCount}
+                                                onClick={() => goToPage(currentPage + 1)}
+                                                className={pageButton}
+                                            >
+                                                Next
+                                            </button>
+                                        </div>
+                                    </nav>
                                 )}
 
                                 <p className="mt-4 text-sm text-muted">
