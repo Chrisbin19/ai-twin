@@ -6,6 +6,7 @@ import { useAuth } from "../../auth/AuthContext";
 import AuthField from "../../components/auth/AuthField";
 import AuthHeading from "../../components/auth/AuthHeading";
 import { authButton, authLink } from "../../components/auth/styles";
+import GoogleButton from "../../components/auth/GoogleButton";
 
 function LoginPage() {
     const [email, setEmail] = useState("");
@@ -55,6 +56,8 @@ function LoginPage() {
                     {isSubmitting ? "Logging in…" : "Log in"}
                 </button>
             </form>
+
+            <GoogleButton />
 
             <p className="mt-6 text-muted">
                 New to AI Twin?{" "}

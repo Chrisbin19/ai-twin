@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import AuthField from "../../components/auth/AuthField";
 import AuthHeading from "../../components/auth/AuthHeading";
 import { authButton, authLink } from "../../components/auth/styles";
+import GoogleButton from "../../components/auth/GoogleButton";
 
 function RegisterPage() {
     const [username, setUsername] = useState("");
@@ -54,6 +55,8 @@ function RegisterPage() {
                     {isSubmitting ? "Creating account…" : "Create account"}
                 </button>
             </form>
+
+            <GoogleButton />
 
             <p className="mt-6 text-muted">
                 Already have an account?{" "}

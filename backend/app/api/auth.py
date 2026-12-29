@@ -1,9 +1,14 @@
-
 import hashlib
+import os
+import re
+import secrets
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Response, Cookie, Depends
+from google.auth.exceptions import GoogleAuthError, TransportError
+from google.auth.transport import requests as google_requests
+from google.oauth2 import id_token
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
@@ -65,6 +70,17 @@ def save_refresh_token(connection, user_id: str, token: str):
             "expires_at": expires_at
         }
     )
+
+
+def start_session(response: Response, user_id: str):
+    """Log the user in: save a refresh token and set both cookies."""
+    access_token = create_access_token(user_id)
+    refresh_token = create_refresh_token(user_id)
+
+    with engine.begin() as connection:
+        save_refresh_token(connection, user_id, refresh_token)
+
+    set_auth_cookies(response, access_token, refresh_token)
 
 
 class SignupIn(BaseModel):
@@ -129,26 +145,138 @@ def login(data: LoginIn, response: Response):
             {"email": data.email.lower()}
         ).mappings().first()
 
-    valid = verify_password(
-        data.password,
-        user["password_hash"] if user else DUMMY_HASH
-    )
+    # Google-only accounts have no password, so they can't log in here
+    password_hash = user["password_hash"] if user else None
+    valid = verify_password(data.password, password_hash or DUMMY_HASH)
 
-    if user is None or not valid:
+    if password_hash is None or not valid:
         raise HTTPException(
             status_code=401,
             detail="Wrong email or password"
         )
 
-    user_id = str(user["user_id"])
+    start_session(response, str(user["user_id"]))
 
-    access_token = create_access_token(user_id)
-    refresh_token = create_refresh_token(user_id)
+    return {
+        "user_id": user["user_id"],
+        "username": user["username"],
+        "email": user["email"],
+        "role": user["role"]
+    }
+
+
+class GoogleIn(BaseModel):
+    credential: str = Field(max_length=4096)
+    # Only sent when connecting Google to an account that already has a password
+    password: str | None = Field(default=None, max_length=128)
+
+
+def read_google_token(credential: str) -> dict:
+    client_id = os.getenv("GOOGLE_CLIENT_ID")
+    if not client_id:
+        # Without it, tokens made for other apps would be accepted
+        raise HTTPException(status_code=503, detail="Google login is not set up")
+
+    try:
+        info = id_token.verify_oauth2_token(
+            credential,
+            google_requests.Request(),
+            client_id,
+            clock_skew_in_seconds=10
+        )
+    except TransportError:
+        raise HTTPException(status_code=503, detail="Can't reach Google")
+    except (ValueError, GoogleAuthError):
+        raise HTTPException(status_code=401, detail="Google login failed")
+
+    if not info.get("email") or not info.get("email_verified"):
+        raise HTTPException(status_code=401, detail="Google email is not verified")
+
+    return info
+
+
+def find_google_user(google_sub: str, email: str):
+    """The user with this Google account, or else the one with this email."""
+    query = text("""
+        SELECT user_id, username, email, password_hash, role, google_sub
+        FROM users
+        WHERE google_sub = :google_sub OR email = :email
+        ORDER BY CASE WHEN google_sub = :google_sub THEN 0 ELSE 1 END
+        LIMIT 1
+    """)
+
+    with engine.connect() as connection:
+        return connection.execute(
+            query,
+            {"google_sub": google_sub, "email": email}
+        ).mappings().first()
+
+
+def connect_google(user, google_sub: str, password: str | None):
+    """Add Google to an existing account, once its password has been checked."""
+    if user["password_hash"] is None or user["google_sub"] is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="This email uses a different Google account"
+        )
+
+    if password is None:
+        raise HTTPException(status_code=409, detail="password_required")
+
+    if not verify_password(password, user["password_hash"]):
+        raise HTTPException(status_code=401, detail="Wrong password")
 
     with engine.begin() as connection:
-        save_refresh_token(connection, user_id, refresh_token)
+        connection.execute(
+            text("UPDATE users SET google_sub = :google_sub WHERE user_id = :user_id"),
+            {"google_sub": google_sub, "user_id": user["user_id"]}
+        )
 
-    set_auth_cookies(response, access_token, refresh_token)
+
+def create_google_user(google_sub: str, email: str, name: str):
+    """Create a user without a password. The role is the table's default, as in signup."""
+    base = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")[:40]
+    if len(base) < 3:
+        base = "user"
+
+    query = text("""
+        INSERT INTO users (username, email, google_sub)
+        VALUES (:username, :email, :google_sub)
+        RETURNING user_id, username, email, role
+    """)
+
+    for attempt in range(5):
+        username = base if attempt == 0 else f"{base}_{secrets.token_hex(3)}"
+        try:
+            with engine.begin() as connection:
+                return connection.execute(
+                    query,
+                    {"username": username, "email": email, "google_sub": google_sub}
+                ).mappings().one()
+        except IntegrityError:
+            # Usually the username is taken. A double click may also have just made this user.
+            user = find_google_user(google_sub, email)
+            if user is not None and user["google_sub"] == google_sub:
+                return user
+
+    raise HTTPException(status_code=409, detail="Couldn't create the account")
+
+
+@router.post("/google", response_model=UserOut)
+def google_login(data: GoogleIn, response: Response):
+    """Log in or sign up with Google."""
+    info = read_google_token(data.credential)
+    google_sub = info["sub"]
+    email = info["email"].lower()
+
+    user = find_google_user(google_sub, email)
+
+    if user is None:
+        user = create_google_user(google_sub, email, info.get("name") or "")
+    elif user["google_sub"] != google_sub:
+        connect_google(user, google_sub, data.password)
+
+    start_session(response, str(user["user_id"]))
 
     return {
         "user_id": user["user_id"],
