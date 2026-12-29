@@ -169,6 +169,8 @@ class GoogleIn(BaseModel):
     credential: str = Field(max_length=4096)
     # Only sent when connecting Google to an account that already has a password
     password: str | None = Field(default=None, max_length=128)
+    # True only on the register page, so logging in never creates an account
+    allow_signup: bool = False
 
 
 def read_google_token(credential: str) -> dict:
@@ -272,6 +274,8 @@ def google_login(data: GoogleIn, response: Response):
     user = find_google_user(google_sub, email)
 
     if user is None:
+        if not data.allow_signup:
+            raise HTTPException(status_code=404, detail="not_registered")
         user = create_google_user(google_sub, email, info.get("name") or "")
     elif user["google_sub"] != google_sub:
         connect_google(user, google_sub, data.password)

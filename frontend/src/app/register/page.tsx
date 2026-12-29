@@ -56,7 +56,7 @@ function RegisterPage() {
                 </button>
             </form>
 
-            <GoogleButton />
+            <GoogleButton allowSignup/>
 
             <p className="mt-6 text-muted">
                 Already have an account?{" "}

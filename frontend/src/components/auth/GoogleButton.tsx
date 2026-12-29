@@ -10,7 +10,12 @@ import { authButton } from "./styles";
 
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
 
-function GoogleButton() {
+type Props = {
+    allowSignup?: boolean; // true on the register page: creates an account if there is none
+};
+
+/** Logs in with Google, or signs up on the register page. Keep it outside other forms: it can show its own. */
+function GoogleButton({ allowSignup = false }: Props) {
     // Set when this email already has a password account, which must be confirmed once
     const [credentialToConnect, setCredentialToConnect] = useState<string | null>(null);
     const [password, setPassword] = useState("");
@@ -26,7 +31,7 @@ function GoogleButton() {
             const res = await fetch("/auth/google", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ credential, password: accountPassword }),
+                body: JSON.stringify({ credential, password: accountPassword, allow_signup: allowSignup }),
             });
             const data = await res.json().catch(() => null);
 
@@ -36,6 +41,8 @@ function GoogleButton() {
                 navigate("/");
             } else if (data?.detail === "password_required") {
                 setCredentialToConnect(credential);
+            } else if (data?.detail === "not_registered") {
+                setError("There's no account for this Google account yet. Please create an account first.");
             } else if (data?.detail === "Wrong password") {
                 setError("Wrong password");
             } else if (res.status === 409) {
@@ -80,7 +87,7 @@ function GoogleButton() {
                 <div className="mt-6 flex justify-center">
                     <GoogleOAuthProvider clientId={CLIENT_ID}>
                         <GoogleLogin
-                            text="continue_with"
+                            text={allowSignup ? "signup_with" : "signin_with"}
                             size="large"
                             width="300"
                             onSuccess={({ credential }) => {
