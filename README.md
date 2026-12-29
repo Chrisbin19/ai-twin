@@ -72,7 +72,7 @@ cp backend/.env.example backend/.env
 | File | Variable | Purpose |
 | --- | --- | --- |
 | `.env` | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | Creates the database |
-| `backend/.env` | `DATABASE_URL` | Must use the same username, password and database name |
+| `backend/.env` | `DATABASE_URL` | Use the same username, password and database name, with Docker Compose at `127.0.0.1:5433` |
 | `backend/.env` | `JWT_SECRET` | Signs login tokens. Use a long random value |
 | `backend/.env` | `LITELLM_BASE_URL`, `LITELLM_API_KEY` | Your LLM gateway |
 | `backend/.env` | `LLM_MODEL` | The model name, as your gateway lists it |
@@ -91,7 +91,7 @@ The first time only, create the tables. Replace `your_user` and `ai_twin` with y
 
 ```
 docker compose cp schema.sql db:/tmp/schema.sql
-docker compose exec db psql -U your_user -d ai_twin -f /tmp/schema.sql
+docker compose exec db psql -v ON_ERROR_STOP=1 --single-transaction -U your_user -d ai_twin -f /tmp/schema.sql
 ```
 
 If you created the database before chats were saved, run `backend/migrations/001_chat_history.sql` once in the same way instead. It stops without changing anything if the old chat tables contain data.
