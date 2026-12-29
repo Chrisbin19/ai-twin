@@ -11,14 +11,40 @@ const focus =
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
 
-const isWaiting = (chat: ExpertChatSummary) =>
-    chat.status === "ACTIVE" && chat.last_role !== "expert";
+type ChatState = "waiting" | "replied" | "closed";
+
+const getState = (chat: ExpertChatSummary): ChatState => {
+    if (chat.status === "ACTIVE" && chat.last_role !== "expert") return "waiting";
+    return chat.status === "CLOSED" ? "closed" : "replied";
+};
+
+// The tiles and the chat labels share these colours
+const states: Record<ChatState, { label: string; colours: string }> = {
+    waiting: { label: "Waiting for you", colours: "bg-[#fbefc2] text-[#665010]" },
+    replied: { label: "You replied", colours: "bg-[#d0e8d9] text-[#1f5a4b]" },
+    closed: { label: "Closed", colours: "bg-[#dae6f0] text-[#35546d]" },
+};
 
 function ExpertDashboard() {
     const { user } = useAuth();
     const { chats, status } = useExpertChats();
-    const waiting = chats.filter(isWaiting);
-    const answered = chats.filter((chat) => !isWaiting(chat));
+
+    const waiting = chats.filter((chat) => getState(chat) === "waiting");
+    const answered = chats.filter((chat) => getState(chat) !== "waiting");
+    const closedCount = answered.filter((chat) => getState(chat) === "closed").length;
+
+    // Questions that need a reply come first
+    const recent = [...waiting.slice(0, 5), ...answered.slice(0, 5)];
+
+    const tiles: { state: ChatState; count: number; note: string }[] = [
+        {
+            state: "waiting",
+            count: waiting.length,
+            note: waiting.length === 0 ? "Nothing needs a reply" : "Not answered by your documents",
+        },
+        { state: "replied", count: answered.length - closedCount, note: "Answered by you" },
+        { state: "closed", count: closedCount, note: "No reply needed" },
+    ];
 
     return (
         <div className="flex min-h-screen bg-wall text-ink font-['Schibsted_Grotesk_Variable',sans-serif]">
@@ -26,10 +52,10 @@ function ExpertDashboard() {
             <Sidebar />
 
             <main className="flex-1 min-w-0 px-5 md:px-10 xl:px-14 pt-10 md:pt-12 pb-24">
-                <div className="max-w-5xl flex flex-col gap-12">
+                <div className="max-w-5xl flex flex-col gap-10">
 
                     {/* Heading */}
-                    <header className="flex flex-wrap items-end justify-between gap-5">
+                    <header className="flex flex-wrap items-center justify-between gap-5">
                         <div className="min-w-0">
                             <h1 className="text-4xl md:text-[2.75rem] font-bold leading-tight tracking-[-0.03em] wrap-anywhere">
                                 Welcome back, {user?.username}
@@ -41,49 +67,30 @@ function ExpertDashboard() {
 
                         <Link
                             to="/expert/upload"
-                            className={`inline-flex items-center min-h-12 px-6 rounded bg-pine text-white font-semibold hover:bg-pine-deep ${focus}`}
+                            className={`inline-flex items-center min-h-11 px-5 rounded-md bg-[#cbe3d4] text-ink font-semibold hover:bg-[#bbd8c6] ${focus}`}
                         >
                             Upload a document
                         </Link>
                     </header>
 
-                    {/* Questions waiting for a reply */}
-                    <section className="bg-pine text-white px-5 py-7 sm:px-10 sm:py-9 grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-x-12 gap-y-7">
-                        <div>
-                            <h2 className="text-3xl font-bold leading-[1.12] tracking-[-0.025em] text-balance">
-                                {status === "loading" && "Loading questions..."}
-                                {status === "failed" && "Couldn't load the questions"}
-                                {status === "ready" && (waiting.length === 0
-                                    ? "No questions waiting"
-                                    : `${waiting.length} ${waiting.length === 1 ? "question" : "questions"} waiting for you`)}
-                            </h2>
-                            <p className="mt-3 max-w-[36ch] leading-relaxed text-mist">
-                                {waiting.length === 0
-                                    ? "When the documents can't answer a visitor, they can send their question to you."
-                                    : "The documents couldn't answer these, so visitors are asking you."}
-                            </p>
-                        </div>
-
-                        {waiting.length > 0 && (
-                            <ul className="divide-y divide-pine-line">
-                                {waiting.slice(0, 5).map((chat) => (
-                                    <li key={chat.conversation_id} className="py-3.5 first:pt-0 last:pb-0 flex items-baseline justify-between gap-5">
-                                        <Link
-                                            to={`/expert/questions?chat=${chat.conversation_id}`}
-                                            className="min-w-0 font-semibold wrap-anywhere underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marker"
-                                        >
-                                            {chat.title}
-                                        </Link>
-                                        <span className="shrink-0 text-sm text-mist">
-                                            {dateFormat.format(new Date(chat.updated_at))}
-                                        </span>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
+                    {/* Chat counts */}
+                    <section aria-label="Chat counts" className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        {tiles.map(({ state, count, note }) => (
+                            <div key={state} className={`rounded-xl px-6 py-5 ${states[state].colours}`}>
+                                <p className="font-medium">{states[state].label}</p>
+                                <p className="mt-2 text-4xl font-semibold text-ink">
+                                    {status === "ready" ? count : "–"}
+                                </p>
+                                <p className="mt-1 text-sm">
+                                    {status === "loading" && "Loading..."}
+                                    {status === "failed" && "Not available"}
+                                    {status === "ready" && note}
+                                </p>
+                            </div>
+                        ))}
                     </section>
 
-                    {/* Answered questions */}
+                    {/* Recent chats */}
                     <section>
                         <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 pb-4 border-b border-line">
                             <h2 className="text-2xl font-bold tracking-[-0.02em]">
@@ -96,28 +103,38 @@ function ExpertDashboard() {
                             )}
                         </div>
 
-                        {answered.length === 0 ? (
+                        {recent.length === 0 ? (
                             <p className="py-5 text-muted">
-                                Chats you have replied to or closed will show here.
+                                {status === "loading" && "Loading questions..."}
+                                {status === "failed" && "Couldn't load the questions"}
+                                {status === "ready" &&
+                                    "When the documents can't answer a visitor, they can send their question to you."}
                             </p>
                         ) : (
                             <ul className="divide-y divide-line">
-                                {answered.slice(0, 5).map((chat) => (
-                                    <li key={chat.conversation_id} className="py-4 grid grid-cols-1 lg:grid-cols-[1.4fr_1fr_5.5rem] gap-x-8 gap-y-1.5">
-                                        <Link
-                                            to={`/expert/questions?chat=${chat.conversation_id}`}
-                                            className={`font-semibold wrap-anywhere underline-offset-4 hover:underline ${focus}`}
+                                {recent.map((chat) => {
+                                    const { label, colours } = states[getState(chat)];
+
+                                    return (
+                                        <li
+                                            key={chat.conversation_id}
+                                            className="py-4 grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_8.5rem_4rem] items-center gap-x-6 gap-y-2"
                                         >
-                                            {chat.title}
-                                        </Link>
-                                        <span className="text-muted">
-                                            {chat.status === "CLOSED" ? "Closed" : "You replied"}
-                                        </span>
-                                        <span className="text-muted">
-                                            {dateFormat.format(new Date(chat.updated_at))}
-                                        </span>
-                                    </li>
-                                ))}
+                                            <Link
+                                                to={`/expert/questions?chat=${chat.conversation_id}`}
+                                                className={`col-span-2 sm:col-span-1 min-w-0 font-semibold wrap-anywhere underline-offset-4 hover:underline ${focus}`}
+                                            >
+                                                {chat.title}
+                                            </Link>
+                                            <span className={`justify-self-start rounded-full px-3 py-0.5 text-sm font-medium ${colours}`}>
+                                                {label}
+                                            </span>
+                                            <span className="text-right whitespace-nowrap text-muted">
+                                                {dateFormat.format(new Date(chat.updated_at))}
+                                            </span>
+                                        </li>
+                                    );
+                                })}
                             </ul>
                         )}
                     </section>
