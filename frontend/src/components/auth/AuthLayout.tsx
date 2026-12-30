@@ -26,7 +26,7 @@ function AuthLayout({ children }: { children?: ReactNode }) {
             </div>
 
             {/* Hidden on phones and tablets, so the form comes first */}
-            <div className="hidden lg:block sticky top-0 h-dvh py-6 pr-6">
+            <div className="hidden lg:block sticky top-0 h-dvh">
                 <AuthArt />
             </div>
 
