@@ -1,0 +1,4 @@
+Internal staff note (made up for testing)
+
+The staff parking code is LOTUS-42. It changes on the first Monday of every month.
+Staff leave requests go to the front desk manager at least two weeks in advance.
