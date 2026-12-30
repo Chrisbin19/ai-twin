@@ -20,8 +20,10 @@ function AuthLayout({ children }: { children?: ReactNode }) {
                     </Link>
                 </header>
 
-                <main className="flex-1 w-full max-w-sm mx-auto flex flex-col justify-center py-10">
-                    {children ?? <Outlet />}
+                <main className="flex-1 flex flex-col justify-center py-10 sm:pt-7">
+                    <div className="auth-bubble w-full max-w-sm sm:max-w-[28.5rem] mx-auto sm:px-9 sm:py-8">
+                        {children ?? <Outlet />}
+                    </div>
                 </main>
             </div>
 
