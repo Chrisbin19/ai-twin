@@ -122,7 +122,7 @@ uv run uvicorn app.main:app --reload
 
 Open <http://127.0.0.1:8000/docs> to try the API. <http://127.0.0.1:8000/db-check> should return `"database connected"`.
 
-### 4. Start the frontend (optional)
+### 4. Start the frontend 
 
 In a second terminal, from the repo root:
 
