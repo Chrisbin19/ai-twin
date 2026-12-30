@@ -1,24 +1,10 @@
-import { createContext, useContext, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import type { ReactNode } from "react"
 import { apiFetch } from "./api"
+import { AuthContext } from "./useAuth"
+import type { User } from "./useAuth"
 
 const API = ""
-
-export type User = {
-    user_id: string
-    username: string
-    email: string
-    role: "expert" | "admin" | "visitor"
-}
-
-type AuthValue = {
-    user: User | null
-    loading: boolean
-    setUser: (user: User | null) => void
-    logout: () => Promise<void>
-}
-
-const AuthContext = createContext<AuthValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null)
@@ -45,10 +31,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             {children}
         </AuthContext.Provider>
     )
-}
-
-export function useAuth() {
-    const value = useContext(AuthContext)
-    if (!value) throw new Error("useAuth must be used inside AuthProvider")
-    return value
 }

@@ -10,15 +10,17 @@ export function useExpertChats() {
     const [chats, setChats] = useState<ExpertChatSummary[]>([])
     const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading")
 
-    const refresh = useCallback(async () => {
-        try {
-            setChats(await listExpertChats())
-            setStatus("ready")
-        } catch {
-            // keep showing the last list if only a later refresh fails
-            setStatus(current => (current === "ready" ? current : "failed"))
-        }
-    }, [])
+    const refresh = useCallback(
+        () =>
+            listExpertChats()
+                .then(latest => {
+                    setChats(latest)
+                    setStatus("ready")
+                })
+                // keep showing the last list if only a later refresh fails
+                .catch(() => setStatus(current => (current === "ready" ? current : "failed"))),
+        []
+    )
 
     useEffect(() => {
         void refresh()

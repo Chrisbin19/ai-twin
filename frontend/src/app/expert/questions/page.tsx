@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useLocation, useSearchParams } from "react-router-dom"
 import "@fontsource-variable/schibsted-grotesk"
-import { useAuth } from "../../../auth/AuthContext"
+import { useAuth } from "../../../auth/useAuth"
 import ExpertChat from "../../../components/chat/ExpertChat"
 import { useExpertChats } from "../../../hooks/useExpertChats"
 import type { ExpertChatSummary } from "../../../types/expertChat"

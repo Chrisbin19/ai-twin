@@ -1,4 +1,4 @@
-import type { User } from "../auth/AuthContext"
+import type { User } from "../auth/useAuth"
 
 /** The roles an admin can give. Admins themselves are made with a script on the server. */
 export type AssignableRole = "visitor" | "expert"

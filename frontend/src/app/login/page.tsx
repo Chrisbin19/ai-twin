@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { useAuth } from "../../auth/AuthContext";
+import { useAuth } from "../../auth/useAuth";
 import AuthField from "../../components/auth/AuthField";
 import AuthHeading from "../../components/auth/AuthHeading";
 import GoogleButton from "../../components/auth/GoogleButton";

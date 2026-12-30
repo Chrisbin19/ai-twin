@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from "react-router-dom"
-import { useAuth } from "./AuthContext"
-import type { User } from "./AuthContext"
+import { useAuth } from "./useAuth"
+import type { User } from "./useAuth"
 
 export default function ProtectedRoute({ roles }: { roles: User["role"][] }) {
     const { user, loading } = useAuth()

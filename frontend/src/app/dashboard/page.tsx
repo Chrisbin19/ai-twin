@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "@fontsource-variable/schibsted-grotesk";
-import { useAuth } from "../../auth/AuthContext";
+import { useAuth } from "../../auth/useAuth";
 import AccountMenu from "../../components/account/AccountMenu";
 import Logo from "../../components/brand/Logo";
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import type { KeyboardEvent } from "react"
 import { toast } from "sonner"
-import { useAuth } from "../../auth/AuthContext"
+import { useAuth } from "../../auth/useAuth"
 
 type Props = {
     /** "header" opens down from the right. "sidebar" fills the width and opens up. */

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import "@fontsource-variable/schibsted-grotesk";
-import { useAuth } from "../../../auth/AuthContext";
+import { useAuth } from "../../../auth/useAuth";
 import { useExpertChats } from "../../../hooks/useExpertChats";
 import type { ExpertChatSummary } from "../../../types/expertChat";
 import Sidebar from "../sidebar/page";

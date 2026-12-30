@@ -1,7 +1,7 @@
 // Save as: src/components/chat/ReplyExtras.tsx
 import { useContext, useState } from "react"
 import { toast } from "sonner"
-import { useAuth } from "../../auth/AuthContext"
+import { useAuth } from "../../auth/useAuth"
 import type { AssistantMessage } from "../../types/chat"
 import { ExpertChatContext } from "./expertChatContext"
 
