@@ -1,9 +1,11 @@
 import re
 
-CHUNK_SIZE = 500
-CHUNK_OVERLAP = 150  
+# chosen with scripts/check_retrieval.py; documents must be uploaded again after a change
+CHUNK_SIZE = 400
+CHUNK_OVERLAP = 120
 
 BREAKS = [r"\n\n", r"[.!?]\s", r"\n", r"\s"]
+TABLE_ROW = r"[^\n]* \| [^\n]*\n?"  # one line, as written by document_extractor.py
 
 
 def chunk_pages(
@@ -34,29 +36,54 @@ def _clean(text: str) -> str:
 
 
 def _split(text: str, size: int, overlap: int) -> list[str]:
+    rows = [match.span() for match in re.finditer(TABLE_ROW, text)]
     parts = []
     start = 0
+    last_end = 0
     while start < len(text):
         if len(text) - start <= size:
             parts.append(text[start:].strip())
             break
-        end = _find_end(text, start, size)
+        end = _find_end(text, start, size, rows)
+        if end <= last_end:  # only the overlap would fit, so continue without it
+            start = last_end
+            continue
         parts.append(text[start:end].strip())
-        start = _next_start(text, end, overlap)
+        last_end = end
+        start = _next_start(text, start, end, overlap, rows)
     return [part for part in parts if part]
 
 
-def _find_end(text: str, start: int, size: int) -> int:
+def _find_end(text: str, start: int, size: int, rows: list[tuple[int, int]]) -> int:
     middle = start + size // 2
     window = text[middle:start + size]
     for pattern in BREAKS:
-        matches = list(re.finditer(pattern, window))
-        if matches:
-            return middle + matches[-1].end()
-    return start + size
+        ends = [middle + match.end() for match in re.finditer(pattern, window)]
+        ends = [end for end in ends if not _row_around(end, rows)]
+        if ends:
+            return ends[-1]
+
+    # a table row fills the end of the window: stop before it, unless it is too long to fit
+    row = _row_around(start + size, rows)
+    if row and row[0] > start:
+        return row[0]
+    spaces = list(re.finditer(r"\s", window))
+    return middle + spaces[-1].end() if spaces else start + size
 
 
-def _next_start(text: str, end: int, overlap: int) -> int:
-    start = end - overlap
-    space = re.search(r"\s", text[start:end])
-    return start + space.end() if space else start
+def _next_start(
+    text: str, start: int, end: int, overlap: int, rows: list[tuple[int, int]]
+) -> int:
+    new_start = end - overlap
+    space = re.search(r"\s", text[max(new_start, 0):end])
+    if space:
+        new_start = max(new_start, 0) + space.end()
+    row = _row_around(new_start, rows)
+    if row and row[1] <= end:
+        new_start = row[0]  # repeat the whole row, not a part of it
+    return new_start if new_start > start else end
+
+
+def _row_around(position: int, rows: list[tuple[int, int]]) -> tuple[int, int] | None:
+    """Return the table row that would be cut in two at this position."""
+    return next((row for row in rows if row[0] < position < row[1]), None)
