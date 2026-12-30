@@ -4,7 +4,7 @@ import tempfile
 
 os.environ["CHROMA_PATH"] = tempfile.mkdtemp()  # must be set before importing vector_store
 
-from app.rag.vector_store import delete_document, save_chunks, search
+from app.rag.vector_store import delete_document, save_chunks, search, set_visibility
 
 
 def chunk(number, text):
@@ -32,13 +32,31 @@ assert results[0]["name"] == "hours.txt" and "Monday" in results[0]["text"], "be
 assert set(results[0]) == {"text", "name", "page", "distance"}, "each result needs text, name, page, distance"
 assert len(search("clinic", limit=1)) == 1, "limit is not used"
 
-# the limit is higher than the number of chunks, so these return everything the person may see
-assert names(search("clinic", limit=10)) == {"hours.txt", "parking.txt"}, \
+# the limits are higher than any result, so these return everything the person may see
+assert names(search("clinic", limit=10, max_distance=2)) == {"hours.txt", "parking.txt"}, \
     "a visitor should see every expert's PUBLIC chunks and no PRIVATE ones"
-assert names(search("clinic", include_private=True, limit=10)) == {
+assert names(search("clinic", include_private=True, limit=10, max_distance=2)) == {
     "hours.txt", "fees.txt", "parking.txt", "salaries.txt"
 }, "an expert should see every expert's PUBLIC and PRIVATE chunks"
 
+# word matches: max_distance=0 leaves out every match by meaning
+def by_words(question, **options):
+    return names(search(question, max_distance=0, **options))
+
+
+assert by_words("rupees") == set(), "a visitor found a PRIVATE chunk by its words"
+assert by_words("rupees", include_private=True) == {"fees.txt"}, "an expert should find it"
+set_visibility("doc2", "PUBLIC")
+assert by_words("rupees") == {"fees.txt"}, "a chunk made PUBLIC should be found"
+set_visibility("doc2", "PRIVATE")
+assert by_words("rupees") == set(), "a chunk made PRIVATE again is still found"
+
+# the same file uploaded three times must fill only one place
+for copy in range(3):
+    save_chunks(f"copy{copy}", "expert1", "lift.txt", "PUBLIC", [chunk(0, "A lift serves the building.")])
+assert [result["name"] for result in search("Is there a lift?")].count("lift.txt") == 1, "repeated text"
+
 delete_document("doc1")
-assert "hours.txt" not in names(search("clinic")), "deleted chunks still found"
+assert "hours.txt" not in names(search("clinic", max_distance=2)), "deleted chunks still found"
+assert by_words("dengue mosquitoes") == set(), "deleted chunks still found by their words"
 print("\nAll checks passed")

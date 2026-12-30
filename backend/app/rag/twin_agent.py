@@ -13,8 +13,6 @@ from app.rag.vector_store import search
 
 load_dotenv()
 
-MAX_DISTANCE = 0.7  # chunks further away than this are treated as unrelated
-
 # the LLM replies with only this word when an expert should answer instead
 NEEDS_EXPERT = "NEEDS_EXPERT"
 
@@ -126,11 +124,7 @@ def answer(
 
     # from here on only the full question is used, so the answer can't rely on earlier replies
     question = routed.full_question
-    chunks = [
-        chunk
-        for chunk in search(question, include_private)
-        if chunk["distance"] <= MAX_DISTANCE
-    ]
+    chunks = search(question, include_private)
     if not chunks:
         return {"category": "needs_expert", "pieces": iter([NO_ANSWER]), "sources": []}
 

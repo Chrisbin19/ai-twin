@@ -28,7 +28,9 @@ flowchart LR
 - **Visibility:** each document is `PUBLIC` or `PRIVATE`. Visitors get answers from `PUBLIC` documents only. Experts get answers from both. The filter is applied in the database query, not left to the LLM.
 - **Shared knowledge:** all experts add to one knowledge base. A search covers every expert's documents, so nobody has to choose an expert. The uploader is still recorded.
 - **Sorting:** a small LLM call first sorts each message and rewrites follow-ups such as "what about Sunday?" as full questions. Greetings, emergencies, off-topic and unclear messages get a fixed reply.
-- **Relevance cutoff:** if no chunk is close enough to the question, a fixed reply is returned without calling the answering LLM.
+- **Hybrid search:** chunks are found by meaning (embeddings) and by shared words (BM25), and the two lists are merged. Repeated text is dropped.
+- **Relevance cutoff:** clearly unrelated chunks are dropped. If none are left, a fixed reply is returned without calling the answering LLM. Otherwise the LLM decides whether they answer the question.
+- **PDF tables:** each row becomes one line with its column names, such as `Test: HbA1c | Fasting needed?: No`, and is kept in one chunk unless it is too long. Tables without borders may be read as normal text.
 - **Expert chats:** when the twin can't answer, a visitor can send the question to an expert. It goes to the expert with the fewest open chats.
 - **FAQs:** when an expert chat is closed, the LLM drafts an FAQ if the answer is safe for everyone. The twin only uses it once the expert approves it.
 
@@ -230,6 +232,7 @@ ai-twin/
 │   │       ├── chunker.py         Splits text into overlapping chunks
 │   │       ├── embeddings.py      Turns text into vectors
 │   │       ├── vector_store.py    Saves, searches and deletes chunks
+│   │       ├── keyword_index.py   Finds chunks by shared words
 │   │       ├── router.py          Sorts messages and completes follow-ups
 │   │       ├── twin_agent.py      The twin's rules and answers
 │   │       └── faq_writer.py      Drafts FAQs from closed expert chats
@@ -257,12 +260,12 @@ ai-twin/
 
 | Setting | File | Current value |
 | --- | --- | --- |
-| `CHUNK_SIZE` | `app/rag/chunker.py` | 500 characters |
-| `CHUNK_OVERLAP` | `app/rag/chunker.py` | 150 characters |
-| `MAX_DISTANCE` | `app/rag/twin_agent.py` | 0.7 (lower is stricter) |
-| `limit` in `search` | `app/rag/vector_store.py` | 5 chunks |
+| `CHUNK_SIZE` | `app/rag/chunker.py` | 400 characters |
+| `CHUNK_OVERLAP` | `app/rag/chunker.py` | 120 characters |
+| `MAX_DISTANCE` | `app/rag/vector_store.py` | 0.85 (lower is stricter) |
+| `limit` in `search` | `app/rag/vector_store.py` | 8 chunks |
 
-After changing the chunk settings, documents must be uploaded again.
+Run `scripts.check_retrieval` before and after changing any of these. After changing the chunk settings, documents must be uploaded again.
 
 ## Checking your changes
 
@@ -273,6 +276,7 @@ From `backend/`:
 | `uv run python -m scripts.check_chunks <file>` | How a file is split |
 | `uv run python -m scripts.check_embeddings` | That similar sentences score higher |
 | `uv run python -m scripts.check_search` | Search results and access rules, using temporary data |
+| `uv run python -m scripts.check_retrieval` | How often search finds the right passage, using the sample documents |
 | `uv run python -m scripts.check_chat [--expert]` | Full answers from your uploaded documents |
 | `uv run python -m scripts.check_router` | How sample messages are sorted, using the LLM |
 | `uv run python -m scripts.check_faq` | Which closed chats become FAQ drafts, using sample chats and the LLM |
@@ -306,7 +310,7 @@ From `frontend/`:
 - The login cookies aren't marked `Secure`, and only `http://localhost:5173` is allowed as another origin. Change both before deploying.
 - Scanned PDFs aren't supported, because there is no OCR.
 - Original files aren't kept, only their text.
-- Uploading the same file twice stores it twice.
+- Uploading the same file twice stores it twice, but search shows repeated text only once.
 - The listed sources are the passages given to the LLM, not proof that each one was used.
 
 ## Disclaimer
