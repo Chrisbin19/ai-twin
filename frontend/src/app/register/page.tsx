@@ -58,7 +58,7 @@ function RegisterPage() {
 
             <GoogleButton allowSignup />
 
-            <p className="mt-4 sm:mt-6 text-muted">
+            <p className="mt-4 sm:mt-6 text-center text-muted">
                 Already have an account?{" "}
                 <Link to="/login" className={authLink}>
                     Log in

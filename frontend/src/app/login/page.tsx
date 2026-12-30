@@ -59,7 +59,7 @@ function LoginPage() {
 
             <GoogleButton />
 
-            <p className="mt-4 sm:mt-6 text-muted">
+            <p className="mt-4 sm:mt-6 text-center text-muted">
                 New to AI Twin?{" "}
                 <Link to="/register" className={authLink}>
                     Create an account
