@@ -1,29 +1,37 @@
-import { Link, Outlet } from "react-router-dom";
-import "@fontsource-variable/schibsted-grotesk";
-import "@fontsource-variable/literata";
-import Logo from "../brand/Logo";
-import TwinBubble from "./TwinBubble";
+// Save as: src/components/auth/AuthLayout.tsx
+import type { ReactNode } from "react"
+import { Link, Outlet } from "react-router-dom"
+import "@fontsource-variable/schibsted-grotesk"
+import Logo from "../brand/Logo"
+import AuthArt from "./AuthArt"
 
-// Shared by login and register. It's a parent route, so the bubble stays put when moving between them.
-function AuthLayout() {
+/** The page around the login and register forms. Works as a route layout or around children. */
+function AuthLayout({ children }: { children?: ReactNode }) {
     return (
-        <div className="min-h-dvh flex flex-col bg-wall text-ink font-['Schibsted_Grotesk_Variable',sans-serif]">
-            <div className="flex-1 w-full max-w-[84rem] mx-auto px-6 sm:px-10 lg:px-16 flex flex-col">
-                <header className="py-6 lg:py-8 max-lg:w-full max-lg:max-w-[23rem] max-lg:mx-auto">
-                    <Link to="/" className="inline-flex rounded chat-focus">
+        <div className="min-h-dvh lg:grid lg:grid-cols-[1fr_1.05fr] bg-wall text-ink font-['Schibsted_Grotesk_Variable',sans-serif]">
+
+            <div className="min-h-dvh flex flex-col px-5 sm:px-10">
+                <header className="pt-6 lg:pt-9">
+                    <Link
+                        to="/"
+                        className="inline-flex rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine"
+                    >
                         <Logo />
                     </Link>
                 </header>
 
-                <div className="flex-1 grid lg:grid-cols-[23rem_minmax(0,1fr)] lg:items-center gap-x-16 xl:gap-x-28 pt-8 sm:pt-16 lg:pt-0 pb-12 lg:pb-16">
-                    <main className="w-full max-w-[23rem] max-lg:mx-auto">
-                        <Outlet />
-                    </main>
-                    <TwinBubble />
-                </div>
+                <main className="flex-1 w-full max-w-sm mx-auto flex flex-col justify-center py-10">
+                    {children ?? <Outlet />}
+                </main>
             </div>
+
+            {/* Hidden on phones and tablets, so the form comes first */}
+            <div className="hidden lg:block sticky top-0 h-dvh py-6 pr-6">
+                <AuthArt />
+            </div>
+
         </div>
-    );
+    )
 }
 
-export default AuthLayout;
+export default AuthLayout

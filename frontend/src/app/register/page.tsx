@@ -3,8 +3,8 @@ import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthField from "../../components/auth/AuthField";
 import AuthHeading from "../../components/auth/AuthHeading";
-import { authButton, authLink } from "../../components/auth/styles";
 import GoogleButton from "../../components/auth/GoogleButton";
+import { authButton, authLink } from "../../components/auth/styles";
 
 function RegisterPage() {
     const [username, setUsername] = useState("");
@@ -56,7 +56,7 @@ function RegisterPage() {
                 </button>
             </form>
 
-            <GoogleButton allowSignup/>
+            <GoogleButton allowSignup />
 
             <p className="mt-6 text-muted">
                 Already have an account?{" "}

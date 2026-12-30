@@ -5,8 +5,8 @@ import { toast } from "sonner";
 import { useAuth } from "../../auth/AuthContext";
 import AuthField from "../../components/auth/AuthField";
 import AuthHeading from "../../components/auth/AuthHeading";
-import { authButton, authLink } from "../../components/auth/styles";
 import GoogleButton from "../../components/auth/GoogleButton";
+import { authButton, authLink } from "../../components/auth/styles";
 
 function LoginPage() {
     const [email, setEmail] = useState("");
