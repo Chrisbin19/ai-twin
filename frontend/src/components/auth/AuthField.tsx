@@ -17,7 +17,7 @@ function AuthField({ id, label, type = "text", autoComplete, hint, value, onChan
 
     return (
         <div>
-            <label htmlFor={id} className="block mb-2 font-semibold">
+            <label htmlFor={id} className="block mb-1.5 sm:mb-2 font-semibold">
                 {label}
             </label>
             <div className="relative">

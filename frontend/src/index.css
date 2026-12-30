@@ -110,24 +110,32 @@
 }
 
 /* Login and register: the form sits in the logo's speech bubble.
-   Phones have no picture competing with the form, so they show it plain. */
-@media (min-width: 40rem) {
-    .auth-bubble {
-        position: relative;
-        border-radius: 1.75rem;
-        background: #fff;
-        filter: drop-shadow(0 0.75rem 1.5rem rgb(20 88 78 / 0.16)); /* follows the tail too */
+   Phones get a smaller corner and tail. */
+.auth-bubble {
+    position: relative;
+    border-radius: 1.25rem;
+    background: #fff;
+    filter: drop-shadow(0 0.75rem 1.5rem rgb(20 88 78 / 0.16)); /* follows the tail too */
 
-        /* the tail */
+    /* the tail */
+    &::after {
+        content: "";
+        position: absolute;
+        top: calc(100% - 1px);
+        left: 1.75rem;
+        width: 1.75rem;
+        height: 1.5rem;
+        background: inherit;
+        clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+
+    @media (min-width: 40rem) {
+        border-radius: 1.75rem;
+
         &::after {
-            content: "";
-            position: absolute;
-            top: calc(100% - 1px);
             left: 2.75rem;
             width: 2.5rem;
             height: 2.125rem;
-            background: inherit;
-            clip-path: polygon(0 0, 100% 0, 0 100%);
         }
     }
 }
