@@ -20,7 +20,7 @@ const timeFormat = new Intl.DateTimeFormat(undefined, {
 function MessageBubble({ message, canRetry, onRetry }: Props) {
     if (message.role === "visitor") {
         return (
-            <li className="chat-row min-w-0 max-w-[85%] self-end flex flex-col items-end">
+            <li className="chat-row min-w-0 max-w-[min(85%,42rem)] self-end flex flex-col items-end">
                 <p className="px-5 py-3 rounded-2xl rounded-br-sm border border-white/70 bg-[#78b898]/35 text-[1.0625rem] leading-relaxed whitespace-pre-wrap wrap-anywhere">
                     <span className="sr-only">You asked: </span>
                     {message.text}
@@ -38,10 +38,14 @@ function MessageBubble({ message, canRetry, onRetry }: Props) {
         <li className="chat-row w-full min-w-0 flex flex-col items-start gap-2">
             <span className="sr-only">Assistant:</span>
 
-            {isEmergency && <EmergencyCard text={text} />}
+            {isEmergency && (
+                <div className="self-center w-full max-w-2xl">
+                    <EmergencyCard text={text} />
+                </div>
+            )}
 
             {showText && (
-                <div className="max-w-full px-5 sm:px-4 py-2 sm:py-3 rounded-2xl rounded-bl-sm border border-white/85 bg-white/50 shadow-[0_8px_30px_rgb(22_63_55/0.07)] text-[1.0625rem] leading-[1.65] wrap-anywhere">
+                <div className="max-w-[min(85%,42rem)] px-5 py-3 rounded-2xl rounded-bl-sm border border-white/85 bg-white/50 shadow-[0_8px_30px_rgb(22_63_55/0.07)] text-[1.0625rem] leading-relaxed wrap-anywhere">
                     {text ? <ReplyText text={text} isStreaming={status === "streaming"} /> : <TypingIndicator />}
                 </div>
             )}
@@ -71,8 +75,8 @@ function MessageBubble({ message, canRetry, onRetry }: Props) {
                 </div>
             )}
 
-            {status === "done" && (
-                <div className="flex items-center gap-4 text-sm text-muted">
+            {status === "done" && !isEmergency && (
+                <div className="-mt-1.5 flex items-center gap-4 text-sm text-muted">
                     <Time date={message.sentAt} />
                     <span className="chat-reveal">
                         <CopyButton text={text.trimEnd().replaceAll("**", "")} />

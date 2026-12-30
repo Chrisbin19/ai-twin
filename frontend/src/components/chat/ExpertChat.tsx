@@ -36,7 +36,7 @@ function ExpertChat({ chatId, side, onChanged, onBack, backLabel, backClassName 
 
     const confirmRef = useRef<HTMLDialogElement>(null)
     const listRef = useRef<HTMLDivElement>(null)
-    const followRef = useRef(true) // false while the person is reading older messages
+    const followRef = useRef(true) 
 
     useLayoutEffect(() => {
         const list = listRef.current
@@ -78,7 +78,6 @@ function ExpertChat({ chatId, side, onChanged, onBack, backLabel, backClassName 
     const otherName = side === "user" ? chat?.expert_name : chat?.user_name
     const isClosed = chat?.status === "CLOSED"
 
-    // Same labels and colours as the chat lists
     const lastRole = messages.at(-1)?.role
     const state = isClosed
         ? { label: "Closed", colours: "bg-[#d3e0ec] text-[#35546d]" }
@@ -158,20 +157,20 @@ function ExpertChat({ chatId, side, onChanged, onBack, backLabel, backClassName 
                     const { scrollHeight, scrollTop, clientHeight } = event.currentTarget
                     followRef.current = scrollHeight - scrollTop - clientHeight < 80
                 }}
-                className={`flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 md:px-8 py-6 ${focus}`}
+                className={`flex-1 min-h-0 overflow-y-auto overscroll-contain ${focus}`}
             >
                 {!chat && (
-                    <p className="text-muted">
+                    <p className="max-w-5xl mx-auto px-4 sm:px-8 pt-8 text-muted">
                         {loadFailed ? "Couldn't open this chat." : "Loading..."}
                     </p>
                 )}
-                <ol className="max-w-3xl mx-auto flex flex-col gap-5">
+                <ol className="max-w-5xl mx-auto px-4 sm:px-8 pt-8 flex flex-col gap-5">
                     {messages.map(message => {
                         const isMine = message.role === side
                         return (
                             <li
                                 key={message.message_id}
-                                className={`max-w-[85%] ${isMine ? "self-end" : "self-start"}`}
+                                className={`max-w-[min(85%,42rem)] ${isMine ? "self-end" : "self-start"}`}
                             >
                                 <p className={`px-5 py-3 rounded-2xl border w-fit text-[1.0625rem] leading-relaxed whitespace-pre-wrap wrap-anywhere ${
                                     isMine
@@ -192,29 +191,32 @@ function ExpertChat({ chatId, side, onChanged, onBack, backLabel, backClassName 
                     })}
                 </ol>
                 {chat && !isClosed && side === "user" && messages.at(-1)?.role === "user" && (
-                    <p className="max-w-3xl mx-auto mt-6 text-sm text-muted">
+                    <p className="max-w-5xl mx-auto px-4 sm:px-8 mt-6 text-sm text-muted">
                         Waiting for {chat.expert_name} to reply. You can leave this page and come back later.
                     </p>
                 )}
+                {/* Room for the message box, which overlaps the end of the list */}
+                <div className="h-20" />
             </div>
 
             {isClosed && (
-                <p className="shrink-0 px-5 md:px-8 py-5 border-t border-line bg-white/50 text-center text-muted">
+                <p className="shrink-0 px-4 sm:px-8 py-6 bg-pine text-white text-center">
                     {chat.closed_by === side ? "You" : otherName} closed this chat. No more messages can be sent.
                 </p>
             )}
 
             {chat && !isClosed && (
-                <form onSubmit={handleSend} className="shrink-0 px-5 md:px-8 py-4 border-t border-line">
-                    <div className="max-w-3xl mx-auto flex items-end gap-3">
+                <form onSubmit={handleSend} className="relative shrink-0 bg-pine text-white">
+                    <div className="max-w-5xl mx-auto px-4 sm:px-8 pb-6 sm:pb-8">
+                        {/* Sits on the edge between the pale and the green area, like the AI chat */}
+                        <div className="-mt-8 p-2 flex items-end gap-2 rounded-md border-2 border-pine bg-white text-ink focus-within:shadow-[0_0_0_3px_var(--color-line)]">
                         <textarea
-                            rows={2}
+                            rows={1}
                             maxLength={2000}
                             value={draft}
                             readOnly={isSending}
                             onChange={event => setDraft(event.target.value)}
                             onKeyDown={event => {
-                                // Enter sends, Shift+Enter adds a new line
                                 if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                                     event.preventDefault()
                                     void handleSend()
@@ -222,21 +224,24 @@ function ExpertChat({ chatId, side, onChanged, onBack, backLabel, backClassName 
                             }}
                             aria-label={`Message to ${otherName}`}
                             placeholder="Write a message"
-                            className={`flex-1 min-w-0 resize-none px-4 py-2.5 rounded border border-line-strong bg-white placeholder:text-muted ${focus}`}
+                            className="flex-1 min-w-0 min-h-11 max-h-40 field-sizing-content resize-none px-3 py-2 text-lg leading-snug placeholder:text-muted outline-none"
                         />
                         <button
                             type="submit"
                             disabled={!draft.trim() || isSending}
-                            className={`min-h-12 px-6 rounded bg-pine text-white font-semibold cursor-pointer hover:bg-pine-deep disabled:bg-shade disabled:text-muted disabled:cursor-default ${focus}`}
+                            className={`min-h-11 px-6 rounded bg-pine text-white font-semibold cursor-pointer hover:bg-pine-deep disabled:bg-shade disabled:text-muted disabled:cursor-default ${focus}`}
                         >
                             Send
                         </button>
+                        </div>
+                        {side === "user" && (
+                            <p className="mt-4 text-[0.8125rem] leading-relaxed text-mist">
+                                In an emergency, don't wait for a reply. Call{" "}
+                                <a href="tel:112" className="font-semibold text-white underline underline-offset-2 chat-focus-light">112</a>, or{" "}
+                                <a href="tel:108" className="font-semibold text-white underline underline-offset-2 chat-focus-light">108</a> for an ambulance.
+                            </p>
+                        )}
                     </div>
-                    {side === "user" && (
-                        <p className="max-w-3xl mx-auto mt-2 text-xs text-muted">
-                            In an emergency, don't wait for a reply. Call 112, or 108 for an ambulance.
-                        </p>
-                    )}
                 </form>
             )}
 

@@ -1,4 +1,3 @@
-// Save as: src/app/expert/dashboard/page.tsx
 import { Link } from "react-router-dom";
 import "@fontsource-variable/schibsted-grotesk";
 import { useAuth } from "../../../auth/AuthContext";
@@ -11,6 +10,9 @@ const focus =
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
 
+const newestFirst = (a: ExpertChatSummary, b: ExpertChatSummary) =>
+    new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
+
 type ChatState = "waiting" | "replied" | "closed";
 
 const getState = (chat: ExpertChatSummary): ChatState => {
@@ -18,7 +20,6 @@ const getState = (chat: ExpertChatSummary): ChatState => {
     return chat.status === "CLOSED" ? "closed" : "replied";
 };
 
-// The tiles and the chat labels share these colours
 const states: Record<ChatState, { label: string; colours: string }> = {
     waiting: { label: "Waiting for you", colours: "bg-[#fbefc2] text-[#665010]" },
     replied: { label: "You replied", colours: "bg-[#d0e8d9] text-[#1f5a4b]" },
@@ -33,8 +34,7 @@ function ExpertDashboard() {
     const answered = chats.filter((chat) => getState(chat) !== "waiting");
     const closedCount = answered.filter((chat) => getState(chat) === "closed").length;
 
-    // Questions that need a reply come first
-    const recent = [...waiting.slice(0, 5), ...answered.slice(0, 5)];
+    const recent = [...waiting.sort(newestFirst), ...answered.sort(newestFirst)].slice(0, 5);
 
     const tiles: { state: ChatState; count: number; note: string }[] = [
         {
