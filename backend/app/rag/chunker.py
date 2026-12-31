@@ -1,6 +1,6 @@
 import re
 
-# chosen with scripts/check_retrieval.py; documents must be uploaded again after a change
+# chosen with scripts/check_retrieval.py; after a change, run scripts/rechunk.py
 CHUNK_SIZE = 400
 CHUNK_OVERLAP = 120
 

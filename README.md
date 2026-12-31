@@ -267,7 +267,7 @@ ai-twin/
 | `MAX_DISTANCE` | `app/rag/vector_store.py` | 0.85 (lower is stricter) |
 | `limit` in `search` | `app/rag/vector_store.py` | 8 chunks |
 
-Run `scripts.check_retrieval` before and after changing any of these. After changing the chunk settings, documents must be uploaded again.
+Run `scripts.check_retrieval` before and after changing any of these. After changing the chunk settings, stop the backend and run `uv run python -m scripts.rechunk` from `backend/` to split the uploaded sample documents again. Any other documents must be uploaded again.
 
 ## Checking your changes
 
