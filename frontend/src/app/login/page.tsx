@@ -46,7 +46,7 @@ function LoginPage() {
         <>
             <AuthHeading title="Log in" intro="Ask a question and get an answer from the clinic's own guides." />
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:gap-5">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:gap-5 short:gap-3">
                 <AuthField id="email" label="Email" type="email" autoComplete="email" value={email} onChange={setEmail} />
                 <AuthField id="password" label="Password" type="password" autoComplete="current-password" value={password} onChange={setPassword} />
 
@@ -59,7 +59,7 @@ function LoginPage() {
 
             <GoogleButton />
 
-            <p className="mt-4 sm:mt-6 text-center text-muted">
+            <p className="mt-4 sm:mt-6 short:mt-3 text-center text-muted">
                 New to AI Twin?{" "}
                 <Link to="/register" className={authLink}>
                     Create an account

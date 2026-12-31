@@ -157,7 +157,8 @@ function ExpertChat({ chatId, side, onChanged, onBack, backLabel, backClassName 
                     const { scrollHeight, scrollTop, clientHeight } = event.currentTarget
                     followRef.current = scrollHeight - scrollTop - clientHeight < 80
                 }}
-                className={`flex-1 min-h-0 overflow-y-auto overscroll-contain ${focus}`}
+                // relative keeps the hidden screen-reader labels inside, or they stretch the page
+                className={`relative flex-1 min-h-0 overflow-y-auto overscroll-contain ${focus}`}
             >
                 {!chat && (
                     <p className="max-w-5xl mx-auto px-4 sm:px-8 pt-8 text-muted">

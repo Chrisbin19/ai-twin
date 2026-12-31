@@ -20,7 +20,9 @@ NO_ANSWER = (
     "I don't have information about that. Please contact the clinic directly. "
     "If this is an emergency, call 112, or 108 for an ambulance."
 )
-
+NO_ANSWER_EXPERT = (
+    "I don't have information about that."
+)
 # these categories get a fixed reply, so they need no search and no second LLM call
 FIXED_REPLIES = {
     "greeting": (
@@ -124,9 +126,10 @@ def answer(
 
     # from here on only the full question is used, so the answer can't rely on earlier replies
     question = routed.full_question
+    no_answer = NO_ANSWER_EXPERT if include_private else NO_ANSWER
     chunks = search(question, include_private)
     if not chunks:
-        return {"category": "needs_expert", "pieces": iter([NO_ANSWER]), "sources": []}
+        return {"category": "needs_expert", "pieces": iter([no_answer]), "sources": []}
 
     # read the first few letters to see whether the LLM asks for an expert
     agent = expert_agent if include_private else visitor_agent
@@ -136,7 +139,7 @@ def answer(
         start += piece
         beginning = start.strip()
         if beginning.startswith(NEEDS_EXPERT):
-            return {"category": "needs_expert", "pieces": iter([NO_ANSWER]), "sources": []}
+            return {"category": "needs_expert", "pieces": iter([no_answer]), "sources": []}
         if not NEEDS_EXPERT.startswith(beginning):
             break  # it is a real answer
 

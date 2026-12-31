@@ -114,6 +114,8 @@ If you created the database before chats were saved, run `backend/migrations/001
 
 If you created the database before FAQs could be reviewed, run `backend/migrations/002_faq_review.sql` once in the same way.
 
+If your database still has the unused `audit_logs` table, run `backend/migrations/003_drop_audit_logs.sql` once in the same way.
+
 ### 3. Start the backend
 
 ```

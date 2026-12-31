@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Twin database schema</title>
+<style>
+:root{--bg:#121212;--dot:#2c2c2c;--card:#1c1c1c;--head:#262626;--line:#363636;--text:#ededed;--mute:#a0a0a0;--edge:#6b6b6b;--accent:#3ecf8e;--key:#f5c451;--hover:#2a2a2a;--shadow:0 4px 14px #0008}
+[data-theme=light]{--bg:#fafafa;--dot:#d6d6d6;--card:#fff;--head:#f3f3f3;--line:#dcdcdc;--text:#1c1c1c;--mute:#666;--edge:#9a9a9a;--accent:#16794c;--key:#a16207;--hover:#f0f5f2;--shadow:0 3px 10px #0002}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--text);font:13px/1.45 Inter,"Segoe UI",system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+header{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--card);border-bottom:1px solid var(--line);z-index:3}
+h1{font-size:14px;font-weight:600;margin:0 auto 0 0}h1 span{color:var(--mute);font-weight:400;margin-left:8px}
+.btn{border:1px solid var(--line);border-radius:6px;padding:4px 10px;background:var(--head)}.btn:hover{background:var(--hover);border-color:var(--mute)}
+main{flex:1;display:flex;min-height:0}
+#view{flex:1;position:relative;overflow:hidden;cursor:grab;touch-action:none;background-image:radial-gradient(var(--dot) 1px,transparent 1px);user-select:none}
+#view.pan{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+#edges path{fill:none;stroke:var(--edge);stroke-width:1.5;stroke-dasharray:5 4}
+#edges circle{fill:var(--edge)}
+#edges .on path{stroke:var(--accent);stroke-width:2.2;stroke-dasharray:none}#edges .on circle{fill:var(--accent)}
+.focus #edges g:not(.on){opacity:.2}.focus .table:not(.near){opacity:.4}
+.table{position:absolute;width:300px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);transition:opacity .12s}
+.table.sel{border-color:var(--accent)}
+.th{display:flex;align-items:center;gap:8px;width:100%;height:36px;padding:0 10px;background:var(--head);border-radius:7px 7px 0 0;font-weight:600;cursor:move;text-align:left}
+.th svg{color:var(--mute)}
+.row{display:flex;align-items:center;height:28px;padding:0 10px;border-top:1px solid var(--line);gap:6px}
+.row.on{background:var(--hover)}
+.ic{display:flex;width:48px;gap:3px;color:var(--mute);flex:none}.ic .k{color:var(--key)}.ic .f{color:var(--accent)}
+.row b{font-weight:500}.row i{margin-left:auto;font:normal 11.5px ui-monospace,Consolas,monospace;color:var(--mute)}
+svg.s{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#legend{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:4px 14px;max-width:calc(100% - 230px);padding:7px 12px;background:var(--card);border:1px solid var(--line);border-radius:6px;color:var(--mute);font-size:12px;cursor:default}
+#legend span{display:flex;align-items:center;gap:5px}#legend .k{color:var(--key)}#legend .f{color:var(--accent)}
+#map{position:absolute;right:12px;bottom:12px;width:190px;height:120px;background:var(--card);border:1px solid var(--line);border-radius:6px;pointer-events:none}
+#map .t{fill:var(--edge)}#map .v{fill:none;stroke:var(--accent)}
+aside{width:350px;overflow:auto;background:var(--card);border-left:1px solid var(--line);padding:16px}
+aside[hidden]{display:none}
+aside h2{font-size:16px;margin:0;display:flex;justify-content:space-between}aside h3{font-size:12px;color:var(--mute);margin:20px 0 4px;font-weight:600}
+aside p{margin:6px 0;color:var(--mute)}
+.d{padding:8px 0;border-top:1px solid var(--line)}.d code,.r code{font:12px ui-monospace,Consolas,monospace}.d small{display:block;color:var(--mute);font-size:12px;overflow-wrap:anywhere}
+.r{display:block;width:100%;text-align:left;padding:7px 0;border-top:1px solid var(--line)}.r:hover code{color:var(--accent)}.r small{display:block;color:var(--mute);font-size:12px}
+@media(max-width:700px){aside{position:absolute;right:0;top:46px;bottom:0;width:min(350px,100%);z-index:4}#map,h1 span{display:none}#legend{max-width:calc(100% - 24px)}}
+</style>
+</head>
+<body>
+<header><h1>AI Twin<span>PostgreSQL, schema public</span></h1>
+<button class="btn" id="out" aria-label="Zoom out">−</button><button class="btn" id="in" aria-label="Zoom in">+</button>
+<button class="btn" id="fit">Fit</button><button class="btn" id="reset">Reset layout</button><button class="btn" id="theme">Light</button></header>
+<main><div id="view"><div id="world"><svg id="edges" width="1" height="1" aria-hidden="true"></svg></div><div id="legend"></div><svg id="map" aria-hidden="true"></svg></div><aside id="side" hidden></aside></main>
+<script>
+// Copied from schema.sql. When the schema changes, change it here too.
+// column: [name, type, flags, note, default]   flags: P primary key, F foreign key, U unique, N nullable
+const NOW='CURRENT_TIMESTAMP', ID='gen_random_uuid()';
+const TABLES={
+refresh_tokens:{at:[0,0],about:'Login tokens, stored as hashes so they can be revoked.',cols:[
+ ['token_id','uuid','P','',ID],['user_id','uuid','F','Whose login this is'],['token_hash','text',''],['expires_at','timestamptz',''],['revoked','bool','','','false'],['created_at','timestamptz','N','',NOW]]},
+users:{at:[440,0],about:'Everyone with an account: visitors, experts and admins.',cols:[
+ ['user_id','uuid','P','',ID],['username','varchar(50)','U'],['email','varchar(320)','U'],['password_hash','text',''],['description','text','N'],['role','varchar(20)','','expert, admin or visitor',"'visitor'"],['created_at','timestamptz','N','',NOW],['updated_at','timestamptz','N','',NOW]]},
+conversations:{at:[880,0],about:'One row per chat, with the AI twin (CHATBOT) or with a real expert (EXPERT).',cols:[
+ ['conversation_id','uuid','P','',ID],['user_id','uuid','F','Who asked'],['expert_id','uuid','FN','Which expert answers. Required for EXPERT chats, empty for CHATBOT'],['conversation_type','varchar(20)','','CHATBOT or EXPERT',"'CHATBOT'"],['status','varchar(20)','','ACTIVE or CLOSED',"'ACTIVE'"],['title','varchar(80)','N','Shown in the sidebar: the start of the first question'],['closed_by','uuid','FN','The user or expert who closed it'],['closed_at','timestamptz','N'],['created_at','timestamptz','','',NOW],['updated_at','timestamptz','','',NOW],['forwarded_from','int8','FUN','EXPERT chats only: the AI reply this chat was started from']]},
+messages:{at:[1320,130],about:'Every message in a chat, in order.',cols:[
+ ['message_id','int8','P','Always increases, so it gives the order','identity'],['conversation_id','uuid','F','Which chat it belongs to'],['role','varchar(20)','','user, assistant or expert'],['category','varchar(20)','N','AI replies only: answered, needs_expert, emergency, out_of_scope or greeting'],['content','text',''],['sources','jsonb','N','AI replies only: the documents and pages used'],['created_at','timestamptz','','',NOW]]},
+documents:{at:[0,410],about:'Files uploaded by experts. Only the details are here; the text is stored in ChromaDB.',cols:[
+ ['document_id','uuid','P','',ID],['expert_id','uuid','F','Who uploaded it'],['name','varchar(255)',''],['visibility','varchar(20)','','PUBLIC or PRIVATE',"'PRIVATE'"],['created_at','timestamptz','N','',NOW],['updated_at','timestamptz','N','',NOW]]},
+faq_entries:{at:[880,410],about:'FAQs drafted from closed expert chats. The AI twin only uses APPROVED ones.',cols:[
+ ['faq_id','uuid','P','',ID],['expert_id','uuid','F','Who owns it'],['question','text',''],['answer','text',''],['created_at','timestamptz','N','',NOW],['updated_at','timestamptz','N','',NOW],['status','varchar(20)','','PENDING, APPROVED or REJECTED',"'PENDING'"],['conversation_id','uuid','FUN','The expert chat it was drafted from']]}
+};
+// [table, column, points to table, column, on delete, lane, side when one table is above the other]
+const LINKS=[
+['refresh_tokens','user_id','users','user_id','CASCADE',0],
+['conversations','user_id','users','user_id','CASCADE',2],
+['conversations','expert_id','users','user_id','NO ACTION',1],
+['conversations','closed_by','users','user_id','NO ACTION',0],
+['conversations','forwarded_from','messages','message_id','SET NULL',-1],
+['messages','conversation_id','conversations','conversation_id','CASCADE',1],
+['documents','expert_id','users','user_id','NO ACTION',-1],
+['faq_entries','expert_id','users','user_id','NO ACTION',-1],
+['faq_entries','conversation_id','conversations','conversation_id','SET NULL',0,'r']];
+const W=300,HEAD=37,ROW=28,$=i=>document.getElementById(i);
+const I={k:'<circle cx="5" cy="11" r="3"/><path d="M7.2 8.8 13 3M10.5 5.5l2 2"/>',f:'<path d="M7 9.5a3 3 0 0 0 4.2 0l2-2A3 3 0 0 0 9 3.3l-.7.7M9 6.5a3 3 0 0 0-4.2 0l-2 2A3 3 0 0 0 7 12.700l.7-.7"/>',u:'<path d="M3 13V8a5 5 0 0 1 10 0v2M6 13V8a2 2 0 0 1 4 0v5M13 13v0"/>',n:'<path d="M8 2.500 13.500 8 8 13.500 2.500 8Z"/>',nn:'<path fill="currentColor" d="M8 2.500 13.500 8 8 13.500 2.500 8Z"/>',t:'<rect x="2" y="3" width="12" height="10" rx="1.500"/><path d="M2 6.500h12M6.500 6.500V13"/>'};
+const ic=(n,c='')=>`<svg class="s ${c}" viewBox="0 0 16 16">${I[n]}</svg>`;
+const icons=f=>(f.includes('P')?ic('k','k'):'')+(f.includes('F')?ic('f','f'):'')+(f.includes('U')?ic('u'):'')+ic(f.includes('N')?'n':'nn');
+const KEY='ai-twin-schema-layout';
+let pos,z=1,px=0,py=0,sel=null;
+const home=()=>Object.fromEntries(Object.entries(TABLES).map(([n,t])=>[n,[...t.at]]));
+pos=home();try{const s=JSON.parse(localStorage.getItem(KEY));for(const n in pos)if(s?.[n]?.every(Number.isFinite))pos[n]=s[n]}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pos))}catch{}};
+const height=n=>HEAD+TABLES[n].cols.length*ROW+1;
+const rowY=(n,c)=>pos[n][1]+HEAD+TABLES[n].cols.findIndex(x=>x[0]===c)*ROW+ROW/2;
+
+const els={};
+for(const [n,t] of Object.entries(TABLES)){
+  const e=els[n]=document.createElement('div');e.className='table';e.dataset.t=n;
+  e.innerHTML=`<button class="th" aria-label="Table ${n}, show details">${ic('t')}${n}</button>`+t.cols.map(c=>`<div class="row" data-c="${c[0]}" title="${c[3]||''}"><span class="ic">${icons(c[2])}</span><b>${c[0]}</b><i>${c[1]}</i></div>`).join('');
+  $('world').append(e);
+}
+$('legend').innerHTML=`<span>${ic('k','k')}Primary key</span><span>${ic('f','f')}Foreign key</span><span>${ic('u')}Unique</span><span>${ic('n')}Nullable</span><span>${ic('nn')}Not null</span>`;
+
+function route([a,ac,b,bc,,lane,side]){
+  const y1=rowY(a,ac),y2=rowY(b,bc),ax=pos[a][0],bx=pos[b][0];let x1,x2,m;
+  if(ax>=bx+W+24){x1=ax;x2=bx+W;m=(x1+x2)/2+lane*16}
+  else if(bx>=ax+W+24){x1=ax+W;x2=bx;m=(x1+x2)/2+lane*16}
+  else if((side||'l')==='l'){x1=ax;x2=bx;m=Math.min(x1,x2)-36-lane*8}
+  else{x1=ax+W;x2=bx+W;m=Math.max(x1,x2)+36+lane*8}
+  const s1=Math.sign(m-x1)||1,s2=Math.sign(x2-m)||1,v=Math.sign(y2-y1)||1,r=Math.min(8,Math.abs(y2-y1)/2,Math.abs(m-x1),Math.abs(x2-m));
+  return {d:`M${x1} ${y1}H${m-s1*r}Q${m} ${y1} ${m} ${y1+v*r}V${y2-v*r}Q${m} ${y2} ${m+s2*r} ${y2}H${x2}`,x1,y1,x2,y2};
+}
+$('edges').innerHTML=LINKS.map(()=>'<g><path/><circle r="3"/><circle r="3"/></g>').join('');
+const gs=[...$('edges').children];
+function draw(){
+  for(const n in els){els[n].style.left=pos[n][0]+'px';els[n].style.top=pos[n][1]+'px'}
+  LINKS.forEach((l,i)=>{const r=route(l),[p,c,d]=gs[i].children;p.setAttribute('d',r.d);c.setAttribute('cx',r.x1);c.setAttribute('cy',r.y1);d.setAttribute('cx',r.x2);d.setAttribute('cy',r.y2)});
+  view();
+}
+function box(){const a=Object.keys(pos);const x=Math.min(...a.map(n=>pos[n][0])),y=Math.min(...a.map(n=>pos[n][1]));return[x,y,Math.max(...a.map(n=>pos[n][0]+W))-x,Math.max(...a.map(n=>pos[n][1]+height(n)))-y]}
+function view(){
+  $('world').style.transform=`translate(${px}px,${py}px) scale(${z})`;
+  const g=22*z;$('view').style.backgroundSize=`${g}px ${g}px`;$('view').style.backgroundPosition=`${px}px ${py}px`;
+  const [x,y,w,h]=box(),v=$('view');
+  $('map').setAttribute('viewBox',`${x-80} ${y-80} ${w+160} ${h+160}`);
+  $('map').innerHTML=Object.keys(pos).map(n=>`<rect class="t" x="${pos[n][0]}" y="${pos[n][1]}" width="${W}" height="${height(n)}" rx="12"/>`).join('')+`<rect class="v" stroke-width="10" x="${-px/z}" y="${-py/z}" width="${v.clientWidth/z}" height="${v.clientHeight/z}"/>`;
+}
+function fit(){const v=$('view'),[x,y,w,h]=box(),cw=v.clientWidth,ch=v.clientHeight-60;z=Math.max(.2,Math.min(1.1,(cw-90)/w,(ch-50)/h));px=(cw-w*z)/2-x*z;py=(ch-h*z)/2-y*z+6;view()}
+function zoom(f,cx=$('view').clientWidth/2,cy=$('view').clientHeight/2){const n=Math.max(.2,Math.min(2.5,z*f));px=cx-(cx-px)*n/z;py=cy-(cy-py)*n/z;z=n;view()}
+
+// highlight what a table or column is linked to
+function light(t,c){
+  document.querySelectorAll('.on,.near').forEach(e=>e.classList.remove('on','near'));
+  const hit=t?LINKS.map((l,i)=>[l,i]).filter(([l])=>(l[0]===t&&(!c||l[1]===c))||(l[2]===t&&(!c||l[3]===c))):[];
+  $('view').classList.toggle('focus',hit.length>0);
+  if(!hit.length)return;
+  els[t].classList.add('near');
+  for(const [l,i] of hit){gs[i].classList.add('on');for(const k of[0,2]){els[l[k]].classList.add('near');els[l[k]].querySelector(`[data-c="${l[k+1]}"]`).classList.add('on')}}
+}
+function select(n){
+  sel=n;for(const k in els)els[k].classList.toggle('sel',k===n);
+  const s=$('side');const was=s.hidden;s.hidden=!n;
+  if(n){
+    const t=TABLES[n],out=LINKS.filter(l=>l[0]===n),inn=LINKS.filter(l=>l[2]===n);
+    const D={CASCADE:'this row is deleted too','SET NULL':'this column is emptied','NO ACTION':'the delete is refused while this row exists'};
+    const rel=(l,to)=>`<button class="r" data-go="${l[to?2:0]}"><code>${to?`${l[1]} → ${l[2]}.${l[3]}`:`${l[0]}.${l[1]}`}</code><small>On delete ${l[4]}${to?': '+D[l[4]]:''}</small></button>`;
+    s.innerHTML=`<h2>${n}<button class="btn" id="close" aria-label="Close details" style="font-size:13px">✕</button></h2><p>${t.about}</p><h3>Columns</h3>`+
+    t.cols.map(c=>`<div class="d"><code>${c[0]}</code> <small>${[c[1],c[2].includes('P')&&'primary key',c[2].includes('U')&&'unique',c[2].includes('N')?'nullable':'not null',c[4]&&'default '+c[4]].filter(Boolean).join(', ')}</small>${c[3]?`<small style="color:var(--text)">${c[3]}</small>`:''}</div>`).join('')+
+    (out.length?'<h3>Points to</h3>'+out.map(l=>rel(l,1)).join(''):'')+(inn.length?'<h3>Pointed to by</h3>'+inn.map(l=>rel(l,0)).join(''):'');
+    s.scrollTop=0;$('close').onclick=()=>select(null);s.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>select(b.dataset.go));
+  }
+  light(n);if(was!==s.hidden)fit();
+}
+let drag=null;const v=$('view');
+v.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('#legend'))return;const t=e.target.closest('.table')?.dataset.t;drag={t,x:e.clientX,y:e.clientY,o:t?[...pos[t]]:[px,py],moved:false};if(!t)v.classList.add('pan')});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<4)return;drag.moved=true;if(drag.t){pos[drag.t]=[drag.o[0]+dx/z,drag.o[1]+dy/z];draw()}else{px=drag.o[0]+dx;py=drag.o[1]+dy;view()}});
+let dragged=false;
+const stop=()=>{if(!drag)return;dragged=drag.moved;if(drag.t&&drag.moved)save();drag=null;v.classList.remove('pan')};
+addEventListener('pointerup',stop);addEventListener('pointercancel',stop);
+v.addEventListener('click',e=>{if(dragged&&e.detail){dragged=false;return}if(e.target.closest('#legend'))return;select(e.target.closest('.table')?.dataset.t||null)});
+v.addEventListener('mouseover',e=>{if(drag)return;const t=e.target.closest('.table')?.dataset.t;t?light(t,e.target.closest('.row')?.dataset.c):light(sel)});
+v.addEventListener('mouseleave',()=>light(sel));
+v.addEventListener('wheel',e=>{e.preventDefault();const r=v.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0012),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+v.addEventListener('scroll',()=>{v.scrollLeft=v.scrollTop=0});
+$('in').onclick=()=>zoom(1.2);$('out').onclick=()=>zoom(1/1.2);$('fit').onclick=fit;
+$('reset').onclick=()=>{pos=home();try{localStorage.removeItem(KEY)}catch{}draw();fit()};
+$('theme').onclick=e=>{const d=document.documentElement,l=d.dataset.theme==='dark';d.dataset.theme=l?'light':'dark';e.target.textContent=l?'Dark':'Light'};
+addEventListener('keydown',e=>{if(e.key==='Escape')select(null)});addEventListener('resize',fit);
+draw();fit();
+</script>
+</body>
+</html>

@@ -44,7 +44,7 @@ function RegisterPage() {
         <>
             <AuthHeading title="Create your account" intro="Ask a question and get an answer from the clinic's own guides." />
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:gap-5">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:gap-5 short:gap-3">
                 <AuthField id="username" label="Username" autoComplete="username" hint="3 or more letters, numbers or _" value={username} onChange={setUsername} />
                 <AuthField id="email" label="Email" type="email" autoComplete="email" value={email} onChange={setEmail} />
                 <AuthField id="password" label="Password" type="password" autoComplete="new-password" hint="8 or more characters" value={password} onChange={setPassword} />
@@ -58,7 +58,7 @@ function RegisterPage() {
 
             <GoogleButton allowSignup />
 
-            <p className="mt-4 sm:mt-6 text-center text-muted">
+            <p className="mt-4 sm:mt-6 short:mt-3 text-center text-muted">
                 Already have an account?{" "}
                 <Link to="/login" className={authLink}>
                     Log in
