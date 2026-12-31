@@ -153,7 +153,8 @@ function ChatPage() {
             <main hidden={!!expertChatId} style={glassBackground} className="@container flex-1 min-w-0 flex flex-col [&[hidden]]:hidden">
                 <ChatHeader onOpenMenu={() => menuRef.current?.showModal()} onNewChat={newChat} />
 
-                <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+                {/* relative keeps the hidden screen-reader labels inside, or they stretch the page */}
+                <div ref={scrollRef} className="relative flex-1 min-h-0 overflow-y-auto overscroll-contain">
                     <div ref={contentRef} className={hasMessages ? "" : "min-h-full flex flex-col justify-center"}>
                         {hasMessages
                             ? (

@@ -16,6 +16,10 @@
     --color-alert: #a8231c;       /* emergencies and errors only */
 }
 
+/* Low windows, such as laptops: login and register get tighter so they fit without scrolling */
+@custom-variant short (@media (height < 52rem));
+@custom-variant shorter (@media (height < 45rem));
+
 /* Links in the top bars: hovering draws a highlighter stroke behind the words */
 @layer components {
     .nav-link {
@@ -108,6 +112,9 @@
 @keyframes chat-menu {
     from { transform: translateX(-100%); }
 }
+
+/* On a very low window, login and register can still scroll, but without a scroll bar */
+html:has(.auth-bubble) { scrollbar-width: none; }
 
 /* Login and register: the form sits in the logo's speech bubble.
    Phones get a smaller corner and tail. */

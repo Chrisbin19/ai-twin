@@ -16,8 +16,8 @@ function AuthField({ id, label, type = "text", autoComplete, hint, value, onChan
     const isPassword = type === "password";
 
     return (
-        <div>
-            <label htmlFor={id} className="block mb-1.5 sm:mb-2 font-semibold">
+        <div className="relative">
+            <label htmlFor={id} className="block mb-1.5 sm:mb-2 short:mb-1 font-semibold">
                 {label}
             </label>
             <div className="relative">
@@ -29,7 +29,7 @@ function AuthField({ id, label, type = "text", autoComplete, hint, value, onChan
                     aria-describedby={hint ? `${id}-hint` : undefined}
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
-                    className={`w-full h-12 pl-3.5 ${isPassword ? "pr-18" : "pr-3.5"} text-base rounded border border-line-strong bg-white outline-none focus:border-pine focus:ring-1 focus:ring-pine`}
+                    className={`w-full h-12 short:h-11 shorter:h-10 pl-3.5 ${isPassword ? "pr-18" : "pr-3.5"} text-base rounded border border-line-strong bg-white outline-none focus:border-pine focus:ring-1 focus:ring-pine`}
                 />
                 {isPassword && (
                     <button
@@ -43,7 +43,7 @@ function AuthField({ id, label, type = "text", autoComplete, hint, value, onChan
                 )}
             </div>
             {hint && (
-                <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted">
+                <p id={`${id}-hint`} className="mt-1.5 short:mt-1 shorter:mt-0 shorter:absolute shorter:top-0.5 shorter:right-0 text-sm text-muted">
                     {hint}
                 </p>
             )}

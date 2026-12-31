@@ -78,7 +78,7 @@ function GoogleButton({ allowSignup = false }: Props) {
     if (!CLIENT_ID) return null;
 
     return (
-        <div className="mt-4 sm:mt-6">
+        <div className="mt-4 sm:mt-6 short:mt-3">
             <div className="flex items-center gap-4 text-sm text-muted">
                 <span className="h-px flex-1 bg-line" />
                 or
@@ -96,7 +96,7 @@ function GoogleButton({ allowSignup = false }: Props) {
                     </button>
                 </form>
             ) : (
-                <div ref={measure} className="mt-4 sm:mt-6 min-h-10 flex justify-center">
+                <div ref={measure} className="mt-4 sm:mt-6 short:mt-3 min-h-10 flex justify-center">
                     <GoogleOAuthProvider clientId={CLIENT_ID}>
                         {buttonWidth !== null && <GoogleLogin
                             text={allowSignup ? "signup_with" : "signin_with"}
