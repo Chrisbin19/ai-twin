@@ -107,12 +107,20 @@ TABLES = {
 }
 
 
+# (question as rewritten by the router, other wordings, pattern): one wording alone misses these
+REWORDED = [
+    ("what's the doctor's background?", ["doctor's qualifications", "doctor's work experience"], r"MBBS"),
+    ("What should I bring to my first visit to Dr. Arjun Menon's clinic?",
+     ["what all things should i bring"], r"Photo identification"),
+]
+
+
 def main() -> None:
     os.environ["CHROMA_PATH"] = tempfile.mkdtemp()  # must be set before importing vector_store
 
     from app.rag.chunker import chunk_pages
     from app.rag.document_extractor import extract_pages
-    from app.rag.vector_store import save_chunks, search
+    from app.rag.vector_store import save_chunks, search, search_wordings
 
     for path in sorted(DOCUMENTS.iterdir()):
         chunks = chunk_pages(extract_pages(path.read_bytes(), path.suffix.lower()))
@@ -130,6 +138,14 @@ def main() -> None:
                 print(f"MISSED  {question}")
         print(f"{title}: found {found} of {len(questions)}, ranked first {first}")
         all_found = all_found and found / len(questions) >= LOWEST_FOUND
+
+    for question, others, pattern in REWORDED:
+        if not any(
+            re.search(pattern, " ".join(chunk["text"].split()))
+            for chunk in search_wordings(question, others)
+        ):
+            print(f"MISSED  {question} (with other wordings)")
+            all_found = False
 
     if not all_found:
         sys.exit("\nSome answers were not found")

@@ -21,7 +21,7 @@ function ReplyExtras({ message }: { message: AssistantMessage }) {
         <p className="px-2 py-0.5 -ml-2 bg-marker font-semibold">
             Please contact the clinic for help with this.
         </p>
-    )
+    )   
     if(user?.role === "expert") return null
     if(!expertChat) return contactClinic
 

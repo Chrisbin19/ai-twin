@@ -24,6 +24,7 @@ CANDIDATES = 20  # how many chunks each way of searching suggests
 MAX_DISTANCE = 0.85  # only drops clearly unrelated chunks; the LLM decides if the rest answer
 SURE_MEANING_MATCHES = 3  # the closest meanings are always kept
 SURE_WORD_MATCHES = 3  # the best word matches may be further away than MAX_DISTANCE
+EXTRA_PER_WORDING = 2  # how many chunks each other wording of a question may add
 
 _version = object()  # replaced after every change to the collection
 _keyword_indexes: dict[bool, tuple[object, KeywordIndex]] = {}  # include_private -> its index
@@ -112,6 +113,25 @@ def search(
     kept = [chunk_id for chunk_id in ranked if chunk_id in by_meaning[:SURE_MEANING_MATCHES]]
     kept = (kept + [chunk_id for chunk_id in ranked if chunk_id not in kept])[:limit]
     return [chunks[chunk_id] for chunk_id in ranked if chunk_id in kept]
+
+
+def search_wordings(question: str, others: list[str], include_private: bool = False) -> list[dict]:
+    """Return everything search() finds for the question, plus the best chunks for other wordings.
+
+    One wording can miss a passage that uses different words. The others only add chunks, so they
+    can never push out what the question itself finds.
+    """
+    chunks = search(question, include_private)
+    seen = {" ".join(chunk["text"].split()) for chunk in chunks}
+    for other in dict.fromkeys(others):  # without repeats
+        if other == question:
+            continue
+        for chunk in search(other, include_private, limit=EXTRA_PER_WORDING):
+            text = " ".join(chunk["text"].split())
+            if text not in seen:
+                seen.add(text)
+                chunks.append(chunk)
+    return chunks
 
 
 def _match(text: str, details: dict, distance: float) -> dict:
