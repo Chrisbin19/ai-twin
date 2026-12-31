@@ -56,7 +56,6 @@ def remove_user(user_id: UUID) -> None:
             "DELETE FROM conversations WHERE expert_id = :user_id",  # only closed ones are left
             "DELETE FROM faq_entries WHERE expert_id = :user_id",
             "DELETE FROM documents WHERE expert_id = :user_id",
-            "UPDATE audit_logs SET actor_id = NULL WHERE actor_id = :user_id",
             "DELETE FROM users WHERE user_id = :user_id",  # also deletes their chats and logins
         ):
             connection.execute(text(statement), {"user_id": user_id})

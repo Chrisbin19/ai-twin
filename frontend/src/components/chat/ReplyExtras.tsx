@@ -22,7 +22,8 @@ function ReplyExtras({ message }: { message: AssistantMessage }) {
             Please contact the clinic for help with this.
         </p>
     )
-    if (!expertChat || user?.role === "expert") return contactClinic
+    if(user?.role === "expert") return null
+    if(!expertChat) return contactClinic
 
     const buttonStyle =
         "min-h-11 px-5 rounded bg-pine text-white font-semibold cursor-pointer hover:bg-pine-deep disabled:opacity-60 disabled:cursor-wait chat-focus"
